@@ -32,6 +32,19 @@ describe('leaks', () => {
     expect(await b.fake.listOwned(RUN)).toEqual([]);
   });
 
+  it('cleans up by ID where the provider cannot list, even if the create fails after the ID arrived', async () => {
+    const b = bench({ faults: { createErrorsAfterMaking: 1, unlistable: true } });
+    await b.run(cfg(quickStartup({ per_batch: 2 })));
+    expect(records(b.dir).map((r) => r.status).sort()).toEqual(['failed', 'ok']);
+    expect(b.fake.reallyThere(RUN)).toEqual([]);
+  });
+
+  it('warns about a create it cannot check', async () => {
+    const b = bench({ faults: { createHangs: 1, unlistable: true } });
+    await b.run(cfg(quickStartup()));
+    expect(b.logs.some((l) => l.startsWith('WARNING') && l.includes('auto-stop'))).toBe(true);
+  });
+
   it('reports a leftover loudly when destroy lies, and reaps it later', async () => {
     const b = bench({ faults: { destroyLies: 1 } });
     const s = await b.run(cfg(quickStartup()));

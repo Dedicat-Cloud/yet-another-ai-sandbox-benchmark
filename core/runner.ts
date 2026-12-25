@@ -195,7 +195,7 @@ export async function run(o: RunOptions): Promise<RunSummary> {
   const runUnit = async (u: Unit): Promise<void> => {
     const provider = mustGet(o.providers, u.provider, 'provider');
     const suite = mustGet(o.suites, u.suite, 'suite');
-    const host = (provider as { apiHost?: string }).apiHost;
+    const host = provider.apiHost;
     const rk = `${u.provider}/b${u.batch}`;
     if (!rtt.has(rk)) rtt.set(rk, host ? tcpRtt(host) : Promise.resolve(null));
 
@@ -299,6 +299,7 @@ export async function run(o: RunOptions): Promise<RunSummary> {
   await Promise.all([...open].map((s) => s.close()));
   const r = await reap(ledger, o.providers, { dryRun: false, runId: o.runId, log });
   for (const e of r.errors) log(`cleanup error: ${e.provider}: ${e.message}`);
+  for (const u of r.unverifiable) log(`WARNING: ${u.provider} cannot list sandboxes, so ${u.name} (its create never answered) could not be checked. Its auto-stop is the only backstop`);
   const left = await findLeftovers(o.providers.values(), o.runId);
   for (const l of left) log(`LEFTOVER: ${l.provider} ${l.kind} ${l.id} (${l.name}) still exists`);
   writeManifest(o.resultsDir, { ...manifest, finished_at: new Date().toISOString(), stopped, leftovers: left.length });

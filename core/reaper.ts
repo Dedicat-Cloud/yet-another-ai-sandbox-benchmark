@@ -8,6 +8,8 @@ export interface ReapResult {
   errors: { provider: string; runId: string; message: string }[];
   /** Ledger entries for providers we could not check, for example because a key is missing. */
   unchecked: { provider: string; runId: string }[];
+  /** Creates that never answered, at providers that cannot list by name. Only their auto-stop will end these. */
+  unverifiable: { provider: string; name: string }[];
 }
 
 /** A create that never returned may still appear later. Keep checking for it this long. */
@@ -18,7 +20,7 @@ const INTENT_GRACE_MS = 15 * 60_000;
  * our ledger, the adapter returned it for that run, and its name has that run's prefix.
  */
 export async function reap(ledger: Ledger, providers: ReadonlyMap<string, SandboxProvider>, opts: { dryRun: boolean; runId?: string; log: (m: string) => void }): Promise<ReapResult> {
-  const out: ReapResult = { found: [], destroyed: [], errors: [], unchecked: [] };
+  const out: ReapResult = { found: [], destroyed: [], errors: [], unchecked: [], unverifiable: [] };
   const targets = new Map<string, { provider: string; runId: string }>();
   for (const e of ledger.open(opts.runId)) targets.set(`${e.provider}/${e.runId}`, { provider: e.provider, runId: e.runId });
 
@@ -32,6 +34,12 @@ export async function reap(ledger: Ledger, providers: ReadonlyMap<string, Sandbo
       const listed = await p.listOwned(runId);
       const mine = listed.filter((r) => r.provider === provider && r.runId === runId && ownedBy(runId, r.name));
       for (const r of listed) if (!mine.includes(r)) opts.log(`${provider}: ignoring ${r.id}; it is not ours`);
+      // Where the provider cannot list, the IDs in our own ledger are the proof of ownership.
+      for (const e of ledger.open(runId)) {
+        if (e.provider !== provider || !p.unlistable?.has(e.kind)) continue;
+        if (e.id) mine.push({ provider, kind: e.kind, id: e.id, name: e.name, runId });
+        else out.unverifiable.push({ provider, name: e.name });
+      }
       out.found.push(...mine);
       if (opts.dryRun) continue;
       let failed = false;

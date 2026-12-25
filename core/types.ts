@@ -32,6 +32,11 @@ export interface SandboxSpec {
   image: string | null;
   /** Provider-side auto-stop. The backstop if the harness dies. */
   ttlSeconds: number;
+  /**
+   * Call this as soon as the provider returns an ID, before waiting for readiness. The ID goes to the
+   * ledger at once, so a failure while waiting cannot lose track of a paid sandbox.
+   */
+  onId?: (id: string) => void;
 }
 
 export interface SandboxHandle {
@@ -107,6 +112,13 @@ export interface SandboxProvider {
   /** Must succeed if the sandbox is already gone. */
   destroy(ref: Pick<ResourceRef, 'id' | 'name'>): Promise<void>;
   deleteSnapshot?(ref: Pick<ResourceRef, 'id' | 'name'>): Promise<void>;
+  /**
+   * Kinds this provider cannot list by our name or tag. The reaper then works from ledger IDs alone, and a
+   * create that never answered cannot be found: only the provider's own auto-stop ends it.
+   */
+  unlistable?: ReadonlySet<ResourceRef['kind']>;
+  /** Host to time a TCP connect against, for the network baseline. */
+  apiHost?: string;
   /** Only resources that belong to `runId`. */
   listOwned(runId: string): Promise<ResourceRef[]>;
   close?(): Promise<void>;

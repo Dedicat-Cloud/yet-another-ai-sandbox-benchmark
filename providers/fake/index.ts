@@ -24,6 +24,8 @@ export interface FakeOptions {
     createHangs?: number;
     /** The first N creates make the sandbox, then return an error. */
     createErrorsAfterMaking?: number;
+    /** Behave like a provider that cannot list: `listOwned` returns nothing. */
+    unlistable?: boolean;
     /** Chance that a create fails cleanly. */
     createErrorRate?: number;
     /** Chance that a ready sandbox dies within a second. */
@@ -61,6 +63,7 @@ export class FakeProvider implements SandboxProvider {
   readonly envVars = [] as const;
   readonly retryPolicy = 'SIMULATED provider. No retries unless a test asks for them.';
   readonly calls: string[] = [];
+  readonly unlistable: ReadonlySet<ResourceRef['kind']>;
   private readonly o: FakeOptions;
   private readonly r: Rng;
   private readonly f: NonNullable<FakeOptions['faults']>;
@@ -70,6 +73,7 @@ export class FakeProvider implements SandboxProvider {
     this.o = o;
     this.r = rng(o.seed ?? 'fake');
     this.f = { ...o.faults };
+    this.unlistable = new Set(this.f.unlistable ? (['sandbox', 'snapshot'] as const) : []);
     mkdirSync(join(o.stateDir, 'sandboxes'), { recursive: true });
     mkdirSync(join(o.stateDir, 'snapshots'), { recursive: true });
   }
@@ -124,6 +128,7 @@ export class FakeProvider implements SandboxProvider {
     if (this.all().filter((m) => m.state === 'running').length >= (this.o.quota ?? Infinity)) throw new QuotaError(this.msg('concurrency limit reached'), { code: 'quota_exceeded', httpStatus: 429 });
     if (this.r() < (this.f.createErrorRate ?? 0)) throw new ProviderError(this.msg('simulated create failure'), { code: 'internal', httpStatus: 500 });
     const h = this.make(spec);
+    if (this.f.unlistable && !this.f.createHangs) spec.onId?.(h.id);
     if ((this.f.createHangs ?? 0) > 0) {
       this.f.createHangs = (this.f.createHangs as number) - 1;
       return new Promise(() => undefined);
@@ -250,6 +255,10 @@ export class FakeProvider implements SandboxProvider {
   }
 
   async listOwned(runId: string): Promise<ResourceRef[]> {
+    return this.f.unlistable ? [] : this.reallyThere(runId);
+  }
+  /** What exists, whatever `listOwned` admits. For tests. */
+  reallyThere(runId: string): ResourceRef[] {
     const boxes = this.all().map((m): ResourceRef => ({ provider: this.id, kind: 'sandbox', id: m.id, name: m.name, runId: m.runId }));
     const snaps = readdirSync(join(this.o.stateDir, 'snapshots')).map((d): ResourceRef => {
       const m = JSON.parse(readFileSync(join(this.o.stateDir, 'snapshots', d, 'meta.json'), 'utf8')) as Meta;

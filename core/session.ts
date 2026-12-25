@@ -13,6 +13,7 @@ import type { Command, ExecResult, SandboxHandle, SandboxProvider, SandboxSpec, 
 export const shq = (s: string): string => `'${s.replaceAll("'", `'\\''`)}'`;
 
 export interface RunDeps {
+  redact?: (s: string) => string;
   runId: string;
   ledger: Ledger;
   budget: Budget;
@@ -58,6 +59,7 @@ export class Session {
   private cpuActiveMs: number | null = null;
   private probe: string | null = null;
   private destroyed = false;
+  private earlyId: string | null = null;
   private snapshots: SnapshotRef[] = [];
 
   constructor(deps: RunDeps, provider: SandboxProvider, opts: SandboxOptions) {
@@ -70,6 +72,10 @@ export class Session {
       size: provider.resolveSize(opts.size),
       image: opts.image,
       ttlSeconds: opts.ttlSeconds,
+      onId: (id) => {
+        this.earlyId = id;
+        deps.ledger.write('created', { runId: deps.runId, provider: provider.id, kind: 'sandbox', name: this.spec.name, id });
+      },
     };
   }
 
@@ -126,7 +132,15 @@ export class Session {
     const p = this.provider;
     let listed = false;
     let removed = false;
-    for (const d of SWEEP_DELAYS_MS) {
+    if (this.earlyId) {
+      try {
+        await withTimeout(p.destroy({ id: this.earlyId, name: this.spec.name }), 60_000, 'destroy');
+        removed = true;
+      } catch (e) {
+        log(`${p.id}: could not destroy ${this.earlyId}: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    }
+    for (const d of removed ? [] : SWEEP_DELAYS_MS) {
       await sleep(d);
       try {
         const mine = (await p.listOwned(runId)).filter((r) => r.kind === 'sandbox' && r.name === this.spec.name && ownedBy(runId, r.name));
@@ -145,7 +159,7 @@ export class Session {
     this.destroyed = true;
     // If nothing turned up, the entry stays open so that the end-of-run reap looks again.
     if (removed) ledger.write('destroyed', { runId, provider: p.id, kind: 'sandbox', name: this.spec.name });
-    if (listed && !removed) this.segments = [];
+    if (listed && !removed && !p.unlistable?.has('sandbox')) this.segments = [];
     const cost = this.cost();
     if (this.reservation) this.deps.budget.settle(this.reservation, cost?.usd ?? null);
   }

@@ -2,7 +2,18 @@ import { join } from 'node:path';
 import type { SandboxProvider } from '../core/types.ts';
 
 /** Adapters load their SDK only when used, so one broken SDK cannot stop the others. */
-const FACTORIES: Record<string, () => Promise<SandboxProvider>> = {};
+const FACTORIES: Record<string, () => Promise<SandboxProvider>> = {
+  e2b: async () => new (await import('./e2b/index.ts')).E2BProvider(),
+  daytona: async () => new (await import('./daytona/index.ts')).DaytonaProvider(),
+  boat: async () => new (await import('./boat/index.ts')).BoatProvider(),
+  modal: async () => new (await import('./modal/index.ts')).ModalProvider(),
+  vercel: async () => new (await import('./vercel/index.ts')).VercelProvider(),
+  cloudflare: async () => new (await import('./cloudflare/index.ts')).CloudflareProvider(),
+  instabox: async () => new (await import('./instabox/index.ts')).InstaBoxProvider(),
+  superserve: async () => new (await import('./superserve/index.ts')).SuperserveProvider(),
+  freestyle: async () => new (await import('./freestyle/index.ts')).FreestyleProvider(),
+  isorun: async () => new (await import('./isorun/index.ts')).IsorunProvider(),
+};
 
 export const ADAPTER_IDS: readonly string[] = Object.keys(FACTORIES);
 
