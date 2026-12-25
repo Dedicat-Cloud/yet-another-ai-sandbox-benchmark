@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/Dedicat-Cloud/yet-another-ai-sandbox-benchmark/core/record.schema.json",
+  "title": "Yet Another AI Sandbox Benchmark raw result, schema 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "simulated", "run_id", "batch_id", "attempt", "attempt_key", "provider", "provider_class", "suite", "case", "status", "error", "void", "started_at", "size", "region", "versions", "timings_ms", "metrics", "verification", "usage", "cost_usd"],
+  "definitions": {
+    "nstr": { "type": ["string", "null"] },
+    "nnum": { "type": ["number", "null"] },
+    "size": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["vcpus", "memGiB", "diskGiB"],
+      "properties": { "vcpus": { "type": "number", "exclusiveMinimum": 0 }, "memGiB": { "type": "number", "exclusiveMinimum": 0 }, "diskGiB": { "$ref": "#/definitions/nnum" } }
+    }
+  },
+  "properties": {
+    "schema": { "const": 1 },
+    "simulated": { "type": "boolean" },
+    "run_id": { "type": "string", "pattern": "^[a-z0-9]{10,20}$" },
+    "batch_id": { "type": "string", "minLength": 1 },
+    "attempt": { "type": "integer", "minimum": 1 },
+    "attempt_key": { "type": "string", "minLength": 1 },
+    "provider": { "type": "string", "minLength": 1 },
+    "provider_class": { "enum": ["fast_start", "persistent_computer", "other", "control"] },
+    "suite": { "type": "string", "minLength": 1 },
+    "case": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["ok", "failed", "timeout", "quota", "unsupported", "harness_error", "skipped"] },
+    "error": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["type", "message", "provider_code", "http_status"],
+      "properties": { "type": { "type": "string" }, "message": { "type": "string" }, "provider_code": { "$ref": "#/definitions/nstr" }, "http_status": { "$ref": "#/definitions/nnum" } }
+    },
+    "void": { "$ref": "#/definitions/nstr" },
+    "started_at": { "type": "string", "format": "date-time" },
+    "size": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requested", "documented", "measured"],
+      "properties": { "requested": { "$ref": "#/definitions/size" }, "documented": { "$ref": "#/definitions/size" }, "measured": { "type": ["object", "null"] } }
+    },
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "controller", "rtt_ms"],
+      "properties": { "provider": { "$ref": "#/definitions/nstr" }, "controller": { "$ref": "#/definitions/nstr" }, "rtt_ms": { "$ref": "#/definitions/nnum" } }
+    },
+    "versions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["harness", "sdk", "image", "trace"],
+      "properties": { "harness": { "type": "string" }, "sdk": { "type": "string" }, "image": { "$ref": "#/definitions/nstr" }, "trace": { "$ref": "#/definitions/nstr" } }
+    },
+    "timings_ms": { "type": "object", "additionalProperties": { "type": ["number", "null"], "minimum": 0 } },
+    "metrics": { "type": "object" },
+    "verification": { "type": "object" },
+    "usage": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["segments", "size", "cpuActiveMs", "creations", "egressGiB"],
+      "properties": {
+        "segments": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["state", "ms"], "properties": { "state": { "enum": ["running", "paused", "stopped"] }, "ms": { "type": "number", "minimum": 0 } } } },
+        "size": { "$ref": "#/definitions/size" },
+        "cpuActiveMs": { "$ref": "#/definitions/nnum" },
+        "creations": { "type": "integer", "minimum": 0 },
+        "egressGiB": { "$ref": "#/definitions/nnum" }
+      }
+    },
+    "cost_usd": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["estimated", "basis", "billed", "price_file"],
+      "properties": { "estimated": { "$ref": "#/definitions/nnum" }, "basis": { "enum": ["measured", "upper_bound", null] }, "billed": { "$ref": "#/definitions/nnum" }, "price_file": { "$ref": "#/definitions/nstr" } }
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "status": { "const": "ok" } } }, "then": { "properties": { "error": { "type": "null" } } }, "else": { "properties": { "error": { "type": "object" } } } }
+  ]
+}

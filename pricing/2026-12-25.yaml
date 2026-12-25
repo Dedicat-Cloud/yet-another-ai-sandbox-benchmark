@@ -1,0 +1,173 @@
+# List prices read on the date below. Rates are USD.
+# `unverified` names the fields the vendor's page did not state. They are assumptions, and reports print them.
+# cpu_basis: allocated = billed for vCPUs reserved. active = billed for CPU time used.
+checked: "2026-12-25"
+currency: USD
+providers:
+  e2b:
+    model: resource
+    rates: { vcpu_hour: 0.0504, gib_hour: 0.0162, disk_gib_hour: null }
+    cpu_basis: allocated
+    increment_s: 1
+    minimum_s: 0
+    per_creation_usd: 0
+    paused: { compute: false, disk: true }
+    disk_included_gib: 20
+    snapshot_gib_month: null
+    egress_gib: null
+    plan: { name: Hobby, usd_month: 0, note: "Pro is $150/month and raises the caps from 10 to 100 concurrent and 1 h to 24 h" }
+    unverified: [minimum_s, disk_gib_hour, snapshot_gib_month, egress_gib]
+    sources: ["https://e2b.dev/pricing", "https://docs.e2b.dev/billing.md", "https://docs.e2b.dev/faq/calculate-sandbox-price.md"]
+  daytona:
+    model: resource
+    rates: { vcpu_hour: 0.0504, gib_hour: 0.0162, disk_gib_hour: 0.000108 }
+    cpu_basis: allocated
+    increment_s: 1
+    minimum_s: 0
+    per_creation_usd: 0
+    paused: { compute: false, disk: true }
+    disk_included_gib: 5
+    snapshot_gib_month: null
+    egress_gib: null
+    plan: { name: Pay as you go, usd_month: 0 }
+    unverified: [minimum_s, disk_included_gib, snapshot_gib_month, egress_gib]
+    sources: ["https://www.daytona.io/pricing", "https://www.daytona.io/docs/en/billing"]
+  modal:
+    model: resource
+    # Modal prices and reserves physical cores (SDK 0.12.1: "Reservation of physical CPU cores").
+    # We count 2 vCPUs per physical core, and the adapter requests vcpus / 2 cores.
+    rates: { core_hour: 0.141912, gib_hour: 0.024012, disk_gib_hour: 0 }
+    vcpu_per_core: 2
+    cpu_basis: allocated
+    increment_s: 1
+    minimum_s: 0
+    per_creation_usd: 0
+    paused: { compute: false, disk: true }
+    disk_included_gib: 0
+    snapshot_gib_month: null
+    egress_gib: 0.04
+    plan: { name: Starter, usd_month: 0, note: "Team is $250/month" }
+    unverified: [minimum_s, vcpu_per_core, snapshot_gib_month]
+    note: "Billed at max(request, actual). We request the full size, so allocated is the floor. The 2 vCPUs per core ratio is our assumption; check it against the measured size."
+    sources: ["https://modal.com/pricing", "https://modal.com/docs/guide/sandbox-resources"]
+  vercel:
+    model: resource
+    rates: { vcpu_hour: 0.128, gib_hour: 0.0212, disk_gib_hour: 0 }
+    cpu_basis: active
+    increment_s: 1
+    memory_increment_s: 60
+    minimum_s: 0
+    per_creation_usd: 0.0000006
+    paused: { compute: false, disk: false }
+    disk_included_gib: 0
+    snapshot_gib_month: 0.08
+    egress_gib: null
+    plan: { name: Pro, usd_month: 20, note: "The page read states a $20/month credit; the base fee itself was not on it" }
+    unverified: [increment_s, minimum_s, plan]
+    note: "Rates are for iad1. Frankfurt is $0.184 and $0.0304."
+    sources: ["https://vercel.com/docs/sandbox/pricing.md"]
+  cloudflare:
+    model: resource
+    rates: { vcpu_hour: 0.072, gib_hour: 0.009, disk_gib_hour: 0.000252 }
+    cpu_basis: active
+    increment_s: 0.01
+    minimum_s: 0
+    per_creation_usd: 0
+    paused: { compute: false, disk: false }
+    disk_included_gib: 0
+    snapshot_gib_month: null
+    egress_gib: 0.025
+    plan: { name: Workers Paid, usd_month: 5 }
+    unverified: [minimum_s, snapshot_gib_month]
+    note: "Workers and Durable Objects requests are billed on top and are not modeled. Included monthly usage is ignored."
+    sources: ["https://developers.cloudflare.com/containers/platform/pricing/", "https://developers.cloudflare.com/sandbox/platform/pricing/index.md"]
+  boat:
+    model: bundle
+    bundles:
+      - { vcpus: 2, mem_gib: 4, disk_gib: 51, usd_hour: 0.018 }
+      - { vcpus: 4, mem_gib: 8, disk_gib: 51, usd_hour: 0.036 }
+      - { vcpus: 8, mem_gib: 16, disk_gib: 111, usd_hour: 0.072 }
+      - { vcpus: 16, mem_gib: 32, disk_gib: 251, usd_hour: 0.2 }
+    cpu_basis: allocated
+    increment_s: 1
+    minimum_s: 0
+    per_creation_usd: 0
+    paused: { compute: false, disk: false }
+    disk_included_gib: 0
+    snapshot_gib_month: null
+    egress_gib: null
+    plan: { name: "$20 plan", usd_month: 20, note: "Includes $20 of machine time that does not carry over. Extra starts above plan limits cost $0.03 to $0.07 each" }
+    unverified: [minimum_s, egress_gib]
+    sources: ["https://boat.dev/", "https://docs.boat.dev/faq"]
+  instabox:
+    model: resource
+    rates: { vcpu_hour: 0.004, gib_hour: 0.00225, disk_gib_hour: 0.00011 }
+    cpu_basis: allocated
+    increment_s: 1
+    minimum_s: 0
+    per_creation_usd: 0
+    paused: { compute: false, disk: true }
+    disk_included_gib: 200
+    snapshot_gib_month: null
+    egress_gib: 0.02
+    plan: { name: Pro, usd_month: 20, note: "Includes 200 GiB of disk across the account" }
+    unverified: [minimum_s, paused, snapshot_gib_month]
+    sources: ["https://instabox.sh/pricing", "https://instabox.sh/docs/account/limits"]
+  superserve:
+    model: resource
+    rates: { vcpu_hour: 0.0504, gib_hour: 0.0162, disk_gib_hour: 0.000108 }
+    cpu_basis: allocated
+    increment_s: 1
+    minimum_s: 0
+    per_creation_usd: 0
+    paused: { compute: false, disk: true }
+    disk_included_gib: 0
+    snapshot_gib_month: 0.07884
+    egress_gib: null
+    plan: { name: Developer, usd_month: 20, note: "Includes $20 of usage" }
+    unverified: [minimum_s, egress_gib]
+    sources: ["https://www.superserve.ai/pricing/", "https://www.superserve.ai/terms-of-service/"]
+  freestyle:
+    model: resource
+    rates: { vcpu_hour: 0.04032, gib_hour: 0.0129, disk_gib_hour: 0.000086 }
+    cpu_basis: allocated
+    increment_s: 1
+    minimum_s: 0
+    per_creation_usd: 0
+    paused: { compute: false, disk: true }
+    disk_included_gib: 0
+    snapshot_gib_month: null
+    egress_gib: 0.02
+    plan: { name: Hobby, usd_month: 50, note: "Minimum that includes $50 of usage. A free tier exists" }
+    unverified: [minimum_s, snapshot_gib_month]
+    sources: ["https://www.freestyle.sh/docs/vms/pricing-and-limits.md", "https://www.freestyle.sh/pricing"]
+  isorun:
+    model: resource
+    rates: { vcpu_hour: 0.025, gib_hour: 0.015, disk_gib_hour: 0 }
+    cpu_basis: allocated
+    increment_s: 1
+    minimum_s: 0
+    per_creation_usd: 0
+    paused: { compute: false, disk: false }
+    disk_included_gib: 0
+    snapshot_gib_month: null
+    egress_gib: 0
+    plan: { name: Pay as you go, usd_month: 0 }
+    unverified: [snapshot_gib_month]
+    note: "The terms of service say $0.041 per hour for 1 vCPU + 1 GiB; the docs say $0.040. We use the docs."
+    sources: ["https://isorun-docs.pages.dev/getting-started/pricing", "https://isorun-landing.pages.dev/terms"]
+  fake:
+    model: resource
+    rates: { vcpu_hour: 0.05, gib_hour: 0.015, disk_gib_hour: 0.0001 }
+    cpu_basis: allocated
+    increment_s: 1
+    minimum_s: 0
+    per_creation_usd: 0
+    paused: { compute: false, disk: true }
+    disk_included_gib: 0
+    snapshot_gib_month: 0
+    egress_gib: 0
+    plan: { name: SIMULATED, usd_month: 0 }
+    unverified: []
+    note: "Invented numbers for testing the harness. Not a real product."
+    sources: ["SIMULATED"]

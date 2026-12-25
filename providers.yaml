@@ -1,0 +1,791 @@
+# Provider list. Research date 2026-12-25. UNVERIFIED means nobody has confirmed it from the vendor's own page.
+# Feature values describe what the vendor documents, never what we measured. Prices live in pricing/.
+researched: "2026-12-25"
+providers:
+  - id: "e2b"
+    name: "E2B Sandbox"
+    priority: 1
+    classes:
+      - "fast_start"
+    class_reason: "Billed per second with a 1 to 24 h runtime cap, created from prebuilt templates"
+    adapter: "e2b"
+    adapter_status: "UNVERIFIED"
+    sdk: "e2b@2.68.0"
+    env_vars:
+      - "E2B_API_KEY"
+    isolation:
+      value: "UNVERIFIED"
+      basis: "UNVERIFIED"
+    underlying_host: "UNVERIFIED"
+    regions: "UNVERIFIED"
+    sizes: "Hobby up to 8 vCPU / 8 GiB; Pro up to 32 vCPU"
+    default_size: "2 vCPU / 512 MiB (base template)"
+    concurrency: "Hobby 10; Pro 100 (to 1,100 with add-ons)"
+    session_limit: "Hobby 1 h; Pro 24 h continuous"
+    features:
+      pause: true
+      resume: true
+      memory_preserved: "documented by SDK (keepMemory option)"
+      snapshot: true
+      fork: true
+      docker: "UNVERIFIED"
+      custom_image: true
+      egress_rules: "UNVERIFIED"
+      inbound_ports: true
+    billing: "Per second, allocated vCPU and GiB. Pro $150/month. Compute stops when paused"
+    terms:
+      flag: "competitor_clause"
+      cleared: false
+      see: "docs/TERMS_REVIEW.md"
+    sources:
+      - "https://e2b.dev/pricing"
+      - "https://docs.e2b.dev/billing.md"
+      - "https://docs.e2b.dev/faq/calculate-sandbox-price.md"
+      - "https://e2b.dev/terms"
+    notes: []
+  - id: "daytona"
+    name: "Daytona Sandbox"
+    priority: 1
+    classes:
+      - "fast_start"
+    class_reason: "Per-second billing and API-first creation. Its VM class can also persist; add a second entry if that mode is tested"
+    adapter: "daytona"
+    adapter_status: "UNVERIFIED"
+    sdk: "@daytona/sdk@2.19.0"
+    env_vars:
+      - "DAYTONA_API_KEY"
+    isolation:
+      value: "container or microVM, by sandbox class"
+      basis: "vendor documentation"
+    underlying_host: "UNVERIFIED"
+    regions: "UNVERIFIED"
+    sizes: "UNVERIFIED"
+    default_size: "UNVERIFIED"
+    concurrency: "Resource pool. Tier 1: 10 vCPU / 20 GiB; Tier 4: 500 vCPU / 1,000 GiB"
+    session_limit: "UNVERIFIED"
+    features:
+      pause: "VM class only"
+      resume: "VM class only"
+      memory_preserved: "VM class only"
+      snapshot: true
+      fork: true
+      docker: "UNVERIFIED"
+      custom_image: true
+      egress_rules: "UNVERIFIED"
+      inbound_ports: true
+    billing: "Per second, allocated. Stopped and paused bill disk only"
+    terms:
+      flag: "competitor_clause"
+      cleared: false
+      see: "docs/TERMS_REVIEW.md"
+    sources:
+      - "https://www.daytona.io/pricing"
+      - "https://www.daytona.io/docs/en/billing"
+      - "https://www.daytona.io/docs/en/limits"
+      - "https://www.daytona.io/terms-of-service"
+    notes: []
+  - id: "modal"
+    name: "Modal Sandbox"
+    priority: 1
+    classes:
+      - "fast_start"
+    class_reason: "Function-style containers billed per second of use"
+    adapter: "modal"
+    adapter_status: "UNVERIFIED"
+    sdk: "modal@0.12.1"
+    env_vars:
+      - "MODAL_TOKEN_ID"
+      - "MODAL_TOKEN_SECRET"
+    isolation:
+      value: "UNVERIFIED"
+      basis: "UNVERIFIED"
+    underlying_host: "UNVERIFIED"
+    regions: "UNVERIFIED"
+    sizes: "UNVERIFIED"
+    default_size: "UNVERIFIED"
+    concurrency: "Containers: Starter 250; Team 10,000"
+    session_limit: "UNVERIFIED"
+    features:
+      pause: "UNVERIFIED"
+      resume: "UNVERIFIED"
+      memory_preserved: "UNVERIFIED"
+      snapshot: "filesystem snapshot (SDK)"
+      fork: "UNVERIFIED"
+      docker: "UNVERIFIED"
+      custom_image: true
+      egress_rules: "UNVERIFIED"
+      inbound_ports: "UNVERIFIED"
+    billing: "Per second, max(request, actual) for CPU and memory. Sandbox rate is about 3x the function rate. Team $250/month"
+    terms:
+      flag: "none_found"
+      cleared: false
+      see: "docs/TERMS_REVIEW.md"
+    sources:
+      - "https://modal.com/pricing"
+      - "https://modal.com/docs/guide/sandbox-resources"
+      - "https://modal.com/legal/terms"
+    notes: []
+  - id: "vercel"
+    name: "Vercel Sandbox"
+    priority: 1
+    classes:
+      - "fast_start"
+    class_reason: "Default timeout 5 min, active-CPU billing"
+    adapter: "vercel"
+    adapter_status: "UNVERIFIED"
+    sdk: "@vercel/sandbox@5.4.1"
+    env_vars:
+      - "VERCEL_TOKEN"
+      - "VERCEL_TEAM_ID"
+      - "VERCEL_PROJECT_ID"
+    isolation:
+      value: "UNVERIFIED"
+      basis: "UNVERIFIED"
+    underlying_host: "UNVERIFIED"
+    regions: "19 regions, default iad1"
+    sizes: "Hobby 4, Pro 8, Enterprise 32 vCPU; 2 GB per vCPU"
+    default_size: "2 vCPU / 4 GB"
+    concurrency: "Hobby 10; Pro 10,000"
+    session_limit: "Hobby 45 min; Pro 24 h"
+    features:
+      pause: "UNVERIFIED"
+      resume: "UNVERIFIED"
+      memory_preserved: "UNVERIFIED"
+      snapshot: true
+      fork: "UNVERIFIED"
+      docker: "UNVERIFIED"
+      custom_image: "UNVERIFIED"
+      egress_rules: true
+      inbound_ports: true
+    billing: "Active CPU plus provisioned memory (1 min minimum increments) plus $0.60 per million creations"
+    terms:
+      flag: "performance_confidentiality"
+      cleared: true
+      cleared_note: "The repo owner said on 2026-12-25 that he has this provider's permission. No written copy is in this repo."
+      see: "docs/TERMS_REVIEW.md"
+    sources:
+      - "https://vercel.com/docs/sandbox/pricing.md"
+      - "https://vercel.com/legal/terms"
+    notes: []
+  - id: "cloudflare"
+    name: "Cloudflare Sandbox"
+    priority: 1
+    classes:
+      - "fast_start"
+    class_reason: "Containers that sleep when idle, billed on active CPU"
+    adapter: "cloudflare"
+    adapter_status: "UNVERIFIED"
+    sdk: "HTTP bridge Worker (Sandbox SDK 0.x), deployed by the owner"
+    env_vars:
+      - "CLOUDFLARE_SANDBOX_URL"
+      - "CLOUDFLARE_SANDBOX_API_KEY"
+    isolation:
+      value: "UNVERIFIED"
+      basis: "UNVERIFIED"
+    underlying_host: "UNVERIFIED"
+    regions: "UNVERIFIED"
+    sizes: "lite to standard-4 (4 vCPU / 12 GiB); custom to 8 vCPU / 24 GiB"
+    default_size: "UNVERIFIED"
+    concurrency: "15,000 vCPU per account by default"
+    session_limit: "UNVERIFIED"
+    features:
+      pause: "UNVERIFIED"
+      resume: "UNVERIFIED"
+      memory_preserved: "UNVERIFIED"
+      snapshot: "beta, not exposed by the bridge"
+      fork: "UNVERIFIED"
+      docker: "UNVERIFIED"
+      custom_image: "UNVERIFIED"
+      egress_rules: "UNVERIFIED"
+      inbound_ports: "UNVERIFIED"
+    billing: "Active CPU plus provisioned memory and disk, per 10 ms. $5/month Workers Paid"
+    terms:
+      flag: "benchmark_publication_ban_in_enterprise_terms"
+      cleared: true
+      cleared_note: "The repo owner said on 2026-12-25 that he has this provider's permission. No written copy is in this repo."
+      see: "docs/TERMS_REVIEW.md"
+    sources:
+      - "https://developers.cloudflare.com/sandbox/sdk/bridge/http-api/"
+      - "https://developers.cloudflare.com/containers/platform/pricing/"
+      - "https://developers.cloudflare.com/containers/platform/limits/"
+      - "https://www.cloudflare.com/enterpriseterms/"
+    notes:
+      - "The docs steer new apps to a newer Sandboxes product. The bridge is the only documented way to drive it from outside a Worker that we found"
+  - id: "boat"
+    name: "Boat"
+    priority: 1
+    classes:
+      - "persistent_computer"
+    class_reason: "Full Ubuntu VMs with a TTL of up to 30 days, or none; stop and resume keep the disk"
+    adapter: "boat"
+    adapter_status: "UNVERIFIED"
+    sdk: "@boatdev/sdk@1.17.0"
+    env_vars:
+      - "BOAT_API_KEY"
+    isolation:
+      value: "virtual machine"
+      basis: "vendor documentation"
+    underlying_host: "Vendor says physical hosts dedicated to Boat, more than one CPU model"
+    regions: "Germany, Finland, France (FAQ also mentions Japan)"
+    sizes: "small 2/4, default 4/8, large 8/16, xlarge 16/32"
+    default_size: "4 vCPU / 8 GB"
+    concurrency: "100 on the $20 plan; trial 2"
+    session_limit: "TTL default 1 h, up to 30 days or off"
+    features:
+      pause: "stop only; no pause"
+      resume: true
+      memory_preserved: "not guaranteed; vendor says usually kept if resumed within 10 min"
+      snapshot: "disk only"
+      fork: "disk only"
+      docker: true
+      custom_image: false
+      egress_rules: "UNVERIFIED"
+      inbound_ports: true
+    billing: "Per second by machine size, $20/month minimum. No compute charge when stopped"
+    terms:
+      flag: "UNVERIFIED"
+      cleared: false
+      see: "docs/TERMS_REVIEW.md"
+    sources:
+      - "https://boat.dev/"
+      - "https://docs.boat.dev/faq"
+      - "https://docs.boat.dev/snapshots"
+    notes: []
+  - id: "instabox"
+    name: "InstaBox"
+    priority: 1
+    classes:
+      - "persistent_computer"
+    class_reason: "Persistent Linux machines with idle pause and no fixed lifetime on paid plans"
+    adapter: "instabox"
+    adapter_status: "UNVERIFIED"
+    sdk: "@insforge/instabox-sdk@0.11.0"
+    env_vars:
+      - "INSTABOX_API_KEY"
+    isolation:
+      value: "Firecracker microVM"
+      basis: "vendor documentation"
+    underlying_host: "UNVERIFIED"
+    regions: "UNVERIFIED"
+    sizes: "Pro 2/4, 4/8, 8/16"
+    default_size: "4 vCPU / 8 GiB"
+    concurrency: "Free 1; Pro 100"
+    session_limit: "Free 120 to 480 min per run; paid unlimited by default"
+    features:
+      pause: true
+      resume: true
+      memory_preserved: "yes, best effort (processesPreserved flag)"
+      snapshot: "disk only"
+      fork: "not in the current SDK"
+      docker: "on some templates"
+      custom_image: true
+      egress_rules: true
+      inbound_ports: true
+    billing: "Per second while running, allocated. Pro $20/month plus usage"
+    terms:
+      flag: "UNVERIFIED"
+      cleared: false
+      see: "docs/TERMS_REVIEW.md"
+    sources:
+      - "https://instabox.sh/pricing"
+      - "https://instabox.sh/docs/account/limits"
+      - "https://instabox.sh/docs/sdk"
+      - "https://instabox.sh/docs/api-reference/machines/get-a-sandbox"
+    notes: []
+  - id: "superserve"
+    name: "Superserve Sandbox"
+    priority: 1
+    classes:
+      - "fast_start"
+    class_reason: "API-first microVMs billed per second. It also offers unlimited runtime, so revisit after live data"
+    adapter: "superserve"
+    adapter_status: "UNVERIFIED"
+    sdk: "@superserve/sdk@0.15.0"
+    env_vars:
+      - "SUPERSERVE_API_KEY"
+    isolation:
+      value: "Firecracker microVM"
+      basis: "vendor SDK README"
+    underlying_host: "UNVERIFIED"
+    regions: "UNVERIFIED"
+    sizes: "Developer to 4 vCPU / 16 GiB; Pro to 16 / 64"
+    default_size: "UNVERIFIED"
+    concurrency: "Developer 100; Pro 2,000"
+    session_limit: "Unlimited"
+    features:
+      pause: true
+      resume: true
+      memory_preserved: "documented by ComputeSDK"
+      snapshot: "disk and memory"
+      fork: "UNVERIFIED"
+      docker: "UNVERIFIED"
+      custom_image: true
+      egress_rules: "UNVERIFIED"
+      inbound_ports: true
+    billing: "Per second, allocated. Paused bills storage only. Developer $20/month"
+    terms:
+      flag: "none_found_partial_read"
+      cleared: false
+      see: "docs/TERMS_REVIEW.md"
+    sources:
+      - "https://www.superserve.ai/pricing/"
+      - "https://www.superserve.ai/terms-of-service/"
+      - "https://docs.computesdk.com/providers/superserve.md"
+    notes: []
+  - id: "freestyle"
+    name: "Freestyle VMs"
+    priority: 1
+    classes:
+      - "persistent_computer"
+    class_reason: "Full Linux VMs with pause, resume and saved-VM quotas"
+    adapter: "freestyle"
+    adapter_status: "UNVERIFIED"
+    sdk: "freestyle@0.2.26"
+    env_vars:
+      - "FREESTYLE_API_KEY"
+    isolation:
+      value: "VM with full kernel"
+      basis: "vendor documentation"
+    underlying_host: "UNVERIFIED"
+    regions: "UNVERIFIED"
+    sizes: "Free to 4/8; Hobby 8/16; Pro 32/64"
+    default_size: "4 vCPU / 8 GiB / 32 GB"
+    concurrency: "Free 10; Hobby 40; Pro 400"
+    session_limit: "UNVERIFIED"
+    features:
+      pause: true
+      resume: true
+      memory_preserved: true
+      snapshot: true
+      fork: "vendor claims live cloning with memory"
+      docker: true
+      custom_image: "UNVERIFIED"
+      egress_rules: "UNVERIFIED"
+      inbound_ports: true
+    billing: "Per second, allocated. Paused bills storage only. Hobby $50/month minimum"
+    terms:
+      flag: "UNVERIFIED"
+      cleared: false
+      see: "docs/TERMS_REVIEW.md"
+    sources:
+      - "https://www.freestyle.sh/docs/vms/pricing-and-limits.md"
+      - "https://www.freestyle.sh/pricing"
+      - "https://www.freestyle.sh/docs/vms/lifecycle"
+    notes: []
+  - id: "isorun"
+    name: "Isorun"
+    priority: 1
+    classes:
+      - "fast_start"
+    class_reason: "Auto-destroy after 300 s by default, per-second billing"
+    adapter: "isorun"
+    adapter_status: "UNVERIFIED"
+    sdk: "isorun@1.0.3"
+    env_vars:
+      - "ISORUN_API_KEY"
+    isolation:
+      value: "KVM microVM"
+      basis: "vendor documentation"
+    underlying_host: "UNVERIFIED"
+    regions: "us (from key prefix); others not stated"
+    sizes: "1, 2, 4, 8 vCPU"
+    default_size: "1 vCPU / 1 GiB / 4 GiB"
+    concurrency: "UNVERIFIED"
+    session_limit: "UNVERIFIED"
+    features:
+      pause: "hibernate"
+      resume: true
+      memory_preserved: true
+      snapshot: true
+      fork: "filesystem, memory and processes"
+      docker: "UNVERIFIED"
+      custom_image: true
+      egress_rules: true
+      inbound_ports: true
+    billing: "Per second, allocated, no minimum. Hibernated is free. Docs say $0.040 and terms say $0.041 per 1 vCPU + 1 GiB hour"
+    terms:
+      flag: "performance_confidentiality"
+      cleared: true
+      cleared_note: "The repo owner said on 2026-12-25 that he has this provider's permission. No written copy is in this repo."
+      see: "docs/TERMS_REVIEW.md"
+    sources:
+      - "https://isorun-docs.pages.dev/getting-started/pricing"
+      - "https://isorun-docs.pages.dev/api-reference"
+      - "https://isorun-landing.pages.dev/terms"
+      - "https://isorun-landing.pages.dev/aup"
+    notes: []
+  - id: "agent37"
+    name: "Agent 37"
+    priority: 2
+    classes:
+      - "persistent_computer"
+    class_reason: "No fixed session limit"
+    adapter: "none"
+    adapter_status: "NOT WRITTEN"
+    sdk: "UNVERIFIED"
+    env_vars: []
+    isolation:
+      value: "gVisor"
+      basis: "third party"
+    underlying_host: "UNVERIFIED"
+    regions: "UNVERIFIED"
+    sizes: "UNVERIFIED"
+    default_size: "UNVERIFIED"
+    concurrency: "UNVERIFIED"
+    session_limit: "No fixed limit"
+    features:
+      pause: "UNVERIFIED"
+      resume: "UNVERIFIED"
+      memory_preserved: "UNVERIFIED"
+      snapshot: "UNVERIFIED"
+      fork: "UNVERIFIED"
+      docker: "UNVERIFIED"
+      custom_image: "UNVERIFIED"
+      egress_rules: "UNVERIFIED"
+      inbound_ports: "UNVERIFIED"
+    billing: "UNVERIFIED"
+    terms:
+      flag: "UNVERIFIED"
+      cleared: false
+      see: "docs/TERMS_REVIEW.md"
+    sources:
+      - "https://sandboxproviders.com/"
+      - "https://sandbox.watch/"
+    notes:
+      - "Facts are from third-party comparison sites, not the vendor"
+  - id: "orgo"
+    name: "Orgo"
+    priority: 2
+    classes:
+      - "UNVERIFIED"
+    class_reason: "Not researched"
+    adapter: "none"
+    adapter_status: "NOT WRITTEN"
+    sdk: "UNVERIFIED"
+    env_vars: []
+    isolation:
+      value: "UNVERIFIED"
+      basis: "UNVERIFIED"
+    underlying_host: "UNVERIFIED"
+    regions: "UNVERIFIED"
+    sizes: "UNVERIFIED"
+    default_size: "UNVERIFIED"
+    concurrency: "UNVERIFIED"
+    session_limit: "UNVERIFIED"
+    features:
+      pause: "UNVERIFIED"
+      resume: "UNVERIFIED"
+      memory_preserved: "UNVERIFIED"
+      snapshot: "UNVERIFIED"
+      fork: "UNVERIFIED"
+      docker: "UNVERIFIED"
+      custom_image: "UNVERIFIED"
+      egress_rules: "UNVERIFIED"
+      inbound_ports: "UNVERIFIED"
+    billing: "UNVERIFIED"
+    terms:
+      flag: "UNVERIFIED"
+      cleared: false
+      see: "docs/TERMS_REVIEW.md"
+    sources: []
+    notes: []
+  - id: "machine0"
+    name: "machine0"
+    priority: 2
+    classes:
+      - "persistent_computer"
+    class_reason: "Listed as a VM product"
+    adapter: "none"
+    adapter_status: "NOT WRITTEN"
+    sdk: "UNVERIFIED"
+    env_vars: []
+    isolation:
+      value: "VM"
+      basis: "third party"
+    underlying_host: "DigitalOcean, per the project spec; not rechecked"
+    regions: "UNVERIFIED"
+    sizes: "UNVERIFIED"
+    default_size: "UNVERIFIED"
+    concurrency: "UNVERIFIED"
+    session_limit: "UNVERIFIED"
+    features:
+      pause: "UNVERIFIED"
+      resume: "UNVERIFIED"
+      memory_preserved: "UNVERIFIED"
+      snapshot: "UNVERIFIED"
+      fork: "UNVERIFIED"
+      docker: "UNVERIFIED"
+      custom_image: "UNVERIFIED"
+      egress_rules: "UNVERIFIED"
+      inbound_ports: "UNVERIFIED"
+    billing: "UNVERIFIED"
+    terms:
+      flag: "UNVERIFIED"
+      cleared: false
+      see: "docs/TERMS_REVIEW.md"
+    sources:
+      - "https://sandboxproviders.com/"
+    notes:
+      - "Facts are from third-party comparison sites, not the vendor"
+  - id: "microsandbox"
+    name: "microsandbox"
+    priority: 2
+    classes:
+      - "other"
+    class_reason: "Self-hosted runtime"
+    adapter: "none"
+    adapter_status: "NOT WRITTEN"
+    sdk: "microsandbox@0.8.7 (Apache-2.0)"
+    env_vars: []
+    isolation:
+      value: "UNVERIFIED"
+      basis: "UNVERIFIED"
+    underlying_host: "UNVERIFIED"
+    regions: "UNVERIFIED"
+    sizes: "UNVERIFIED"
+    default_size: "UNVERIFIED"
+    concurrency: "UNVERIFIED"
+    session_limit: "UNVERIFIED"
+    features:
+      pause: "UNVERIFIED"
+      resume: "UNVERIFIED"
+      memory_preserved: "UNVERIFIED"
+      snapshot: "UNVERIFIED"
+      fork: "UNVERIFIED"
+      docker: "UNVERIFIED"
+      custom_image: "UNVERIFIED"
+      egress_rules: "UNVERIFIED"
+      inbound_ports: "UNVERIFIED"
+    billing: "UNVERIFIED"
+    terms:
+      flag: "UNVERIFIED"
+      cleared: false
+      see: "docs/TERMS_REVIEW.md"
+    sources:
+      - "https://www.npmjs.com/package/microsandbox"
+    notes: []
+  - id: "dedalus"
+    name: "Dedalus Labs"
+    priority: 2
+    classes:
+      - "UNVERIFIED"
+    class_reason: "Not researched"
+    adapter: "none"
+    adapter_status: "NOT WRITTEN"
+    sdk: "UNVERIFIED"
+    env_vars: []
+    isolation:
+      value: "UNVERIFIED"
+      basis: "UNVERIFIED"
+    underlying_host: "UNVERIFIED"
+    regions: "UNVERIFIED"
+    sizes: "UNVERIFIED"
+    default_size: "UNVERIFIED"
+    concurrency: "UNVERIFIED"
+    session_limit: "UNVERIFIED"
+    features:
+      pause: "UNVERIFIED"
+      resume: "UNVERIFIED"
+      memory_preserved: "UNVERIFIED"
+      snapshot: "UNVERIFIED"
+      fork: "UNVERIFIED"
+      docker: "UNVERIFIED"
+      custom_image: "UNVERIFIED"
+      egress_rules: "UNVERIFIED"
+      inbound_ports: "UNVERIFIED"
+    billing: "UNVERIFIED"
+    terms:
+      flag: "UNVERIFIED"
+      cleared: false
+      see: "docs/TERMS_REVIEW.md"
+    sources: []
+    notes: []
+  - id: "blaxel"
+    name: "Blaxel"
+    priority: 2
+    classes:
+      - "fast_start"
+    class_reason: "Fast resume from standby"
+    adapter: "none"
+    adapter_status: "NOT WRITTEN"
+    sdk: "@blaxel/core@0.3.50"
+    env_vars: []
+    isolation:
+      value: "microVM"
+      basis: "third party"
+    underlying_host: "UNVERIFIED"
+    regions: "UNVERIFIED"
+    sizes: "UNVERIFIED"
+    default_size: "UNVERIFIED"
+    concurrency: "UNVERIFIED"
+    session_limit: "Tier 0 to 7 days; tier 1 to 30 days"
+    features:
+      pause: "standby"
+      resume: true
+      memory_preserved: "UNVERIFIED"
+      snapshot: "UNVERIFIED"
+      fork: "UNVERIFIED"
+      docker: "UNVERIFIED"
+      custom_image: "UNVERIFIED"
+      egress_rules: "UNVERIFIED"
+      inbound_ports: "UNVERIFIED"
+    billing: "UNVERIFIED"
+    terms:
+      flag: "UNVERIFIED"
+      cleared: false
+      see: "docs/TERMS_REVIEW.md"
+    sources:
+      - "https://sandboxproviders.com/"
+      - "https://sandbox.watch/"
+    notes:
+      - "Facts are from third-party comparison sites, not the vendor"
+  - id: "archil"
+    name: "Archil"
+    priority: 2
+    classes:
+      - "other"
+    class_reason: "Storage-first product, per the project spec"
+    adapter: "none"
+    adapter_status: "NOT WRITTEN"
+    sdk: "archil@0.2.9"
+    env_vars: []
+    isolation:
+      value: "UNVERIFIED"
+      basis: "UNVERIFIED"
+    underlying_host: "UNVERIFIED"
+    regions: "UNVERIFIED"
+    sizes: "UNVERIFIED"
+    default_size: "UNVERIFIED"
+    concurrency: "UNVERIFIED"
+    session_limit: "UNVERIFIED"
+    features:
+      pause: "UNVERIFIED"
+      resume: "UNVERIFIED"
+      memory_preserved: "UNVERIFIED"
+      snapshot: "UNVERIFIED"
+      fork: "UNVERIFIED"
+      docker: "UNVERIFIED"
+      custom_image: "UNVERIFIED"
+      egress_rules: "UNVERIFIED"
+      inbound_ports: "UNVERIFIED"
+    billing: "UNVERIFIED"
+    terms:
+      flag: "UNVERIFIED"
+      cleared: false
+      see: "docs/TERMS_REVIEW.md"
+    sources: []
+    notes: []
+  - id: "beam"
+    name: "Beam"
+    priority: 2
+    classes:
+      - "fast_start"
+    class_reason: "Function-style containers"
+    adapter: "none"
+    adapter_status: "NOT WRITTEN"
+    sdk: "UNVERIFIED"
+    env_vars: []
+    isolation:
+      value: "gVisor + runc"
+      basis: "third party"
+    underlying_host: "UNVERIFIED"
+    regions: "UNVERIFIED"
+    sizes: "UNVERIFIED"
+    default_size: "UNVERIFIED"
+    concurrency: "UNVERIFIED"
+    session_limit: "UNVERIFIED"
+    features:
+      pause: "UNVERIFIED"
+      resume: "UNVERIFIED"
+      memory_preserved: "UNVERIFIED"
+      snapshot: "UNVERIFIED"
+      fork: "UNVERIFIED"
+      docker: "UNVERIFIED"
+      custom_image: "UNVERIFIED"
+      egress_rules: "UNVERIFIED"
+      inbound_ports: "UNVERIFIED"
+    billing: "UNVERIFIED"
+    terms:
+      flag: "UNVERIFIED"
+      cleared: false
+      see: "docs/TERMS_REVIEW.md"
+    sources:
+      - "https://sandboxproviders.com/"
+      - "https://sandbox.watch/"
+    notes:
+      - "Facts are from third-party comparison sites, not the vendor"
+  - id: "runloop"
+    name: "Runloop"
+    priority: 2
+    classes:
+      - "fast_start"
+    class_reason: "Devboxes default to 1 h and stop at 48 h"
+    adapter: "none"
+    adapter_status: "NOT WRITTEN"
+    sdk: "@runloop/api-client@3.0.0"
+    env_vars: []
+    isolation:
+      value: "microVM plus container"
+      basis: "third party"
+    underlying_host: "UNVERIFIED"
+    regions: "UNVERIFIED"
+    sizes: "UNVERIFIED"
+    default_size: "UNVERIFIED"
+    concurrency: "UNVERIFIED"
+    session_limit: "Default 1 h, maximum 48 h"
+    features:
+      pause: "suspend"
+      resume: true
+      memory_preserved: "UNVERIFIED"
+      snapshot: "disk"
+      fork: "UNVERIFIED"
+      docker: "UNVERIFIED"
+      custom_image: "UNVERIFIED"
+      egress_rules: "UNVERIFIED"
+      inbound_ports: "UNVERIFIED"
+    billing: "UNVERIFIED"
+    terms:
+      flag: "UNVERIFIED"
+      cleared: false
+      see: "docs/TERMS_REVIEW.md"
+    sources:
+      - "https://sandboxproviders.com/"
+      - "https://sandbox.watch/"
+    notes:
+      - "Facts are from third-party comparison sites, not the vendor"
+  - id: "arker"
+    name: "Arker"
+    priority: 2
+    classes:
+      - "UNVERIFIED"
+    class_reason: "Not researched"
+    adapter: "none"
+    adapter_status: "NOT WRITTEN"
+    sdk: "UNVERIFIED"
+    env_vars: []
+    isolation:
+      value: "UNVERIFIED"
+      basis: "UNVERIFIED"
+    underlying_host: "UNVERIFIED"
+    regions: "UNVERIFIED"
+    sizes: "UNVERIFIED"
+    default_size: "UNVERIFIED"
+    concurrency: "UNVERIFIED"
+    session_limit: "UNVERIFIED"
+    features:
+      pause: "UNVERIFIED"
+      resume: "UNVERIFIED"
+      memory_preserved: "UNVERIFIED"
+      snapshot: "UNVERIFIED"
+      fork: "UNVERIFIED"
+      docker: "UNVERIFIED"
+      custom_image: "UNVERIFIED"
+      egress_rules: "UNVERIFIED"
+      inbound_ports: "UNVERIFIED"
+    billing: "UNVERIFIED"
+    terms:
+      flag: "UNVERIFIED"
+      cleared: false
+      see: "docs/TERMS_REVIEW.md"
+    sources: []
+    notes: []
