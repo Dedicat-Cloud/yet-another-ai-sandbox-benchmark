@@ -1,0 +1,16 @@
+{
+  "name": "node-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc && node --test --test-reporter=tap dist/test/*.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "file:../mirror/types-node-22.20.8.tgz",
+    "typescript": "file:../mirror/typescript-5.9.3.tgz",
+    "undici-types": "file:../mirror/undici-types-6.21.0.tgz"
+  }
+}

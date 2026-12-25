@@ -1,0 +1,191 @@
+{
+  "id": "node-rate-limiter",
+  "version": "1",
+  "description": "Node and TypeScript: clone, install, type-check, find a failing test, apply a wrong fix, then the right one",
+  "repo": "node-app",
+  "commit": "0306b05b16bf7f7c6013623b59523f2bf72c4ec9",
+  "mirror": [
+    "typescript-5.9.3.tgz",
+    "types-node-22.20.8.tgz",
+    "undici-types-6.21.0.tgz"
+  ],
+  "requires": [
+    {
+      "name": "git",
+      "check": "command -v git",
+      "apt": [
+        "git",
+        "ca-certificates"
+      ],
+      "dnf": [
+        "git"
+      ]
+    },
+    {
+      "name": "node 18+ and npm",
+      "check": "node -e 'process.exit(+process.versions.node.split(\".\")[0]>=18?0:1)' && command -v npm",
+      "apt": [
+        "nodejs",
+        "npm"
+      ],
+      "dnf": [
+        "nodejs",
+        "npm"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "clone",
+      "tool": "shell",
+      "cmd": "git clone -q -b main repo.bundle app && git -C app rev-parse HEAD",
+      "timeout_s": 300,
+      "think_ms": 2000,
+      "expect": {
+        "exit": 0,
+        "stdout": "^0306b05b16bf7f7c6013623b59523f2bf72c4ec9$"
+      }
+    },
+    {
+      "id": "look",
+      "tool": "shell",
+      "cmd": "ls -la && cat package.json && cat src/window.ts",
+      "cwd": "app",
+      "timeout_s": 60,
+      "think_ms": 5000,
+      "expect": {
+        "exit": 0,
+        "stdout": "SlidingWindow"
+      }
+    },
+    {
+      "id": "install",
+      "tool": "shell",
+      "cmd": "npm ci --offline --no-audit --no-fund",
+      "cwd": "app",
+      "timeout_s": 300,
+      "think_ms": 2000,
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "id": "typecheck",
+      "tool": "shell",
+      "cmd": "npm run -s typecheck",
+      "cwd": "app",
+      "timeout_s": 300,
+      "think_ms": 2000,
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "id": "test-1",
+      "tool": "shell",
+      "cmd": "npm test",
+      "cwd": "app",
+      "timeout_s": 300,
+      "think_ms": 6000,
+      "expect": {
+        "exit": 1,
+        "stdout": "^not ok .* allows exactly max calls in a window$"
+      }
+    },
+    {
+      "id": "search",
+      "tool": "shell",
+      "cmd": "grep -rn \"limit.max\\|windowMs\" src test",
+      "cwd": "app",
+      "timeout_s": 60,
+      "think_ms": 3000,
+      "expect": {
+        "exit": 0,
+        "stdout": "window.ts"
+      }
+    },
+    {
+      "id": "wrong-fix",
+      "tool": "edit",
+      "path": "app/src/window.ts",
+      "old": "if (recent.length > this.limit.max) {",
+      "new": "if (recent.length >= this.limit.max) {",
+      "think_ms": 4000
+    },
+    {
+      "id": "test-2",
+      "tool": "shell",
+      "cmd": "npm test",
+      "cwd": "app",
+      "timeout_s": 300,
+      "think_ms": 5000,
+      "expect": {
+        "exit": 1,
+        "stdout": "^not ok .* allows a call again when the oldest one leaves the window$"
+      }
+    },
+    {
+      "id": "right-fix",
+      "tool": "edit",
+      "path": "app/src/window.ts",
+      "old": "now - t <= this.limit.windowMs",
+      "new": "now - t < this.limit.windowMs",
+      "think_ms": 3000
+    },
+    {
+      "id": "typecheck-2",
+      "tool": "shell",
+      "cmd": "npm run -s typecheck",
+      "cwd": "app",
+      "timeout_s": 300,
+      "think_ms": 1000,
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "id": "test-3",
+      "tool": "shell",
+      "cmd": "npm test > report.tap && cat report.tap",
+      "cwd": "app",
+      "timeout_s": 300,
+      "think_ms": 2000,
+      "expect": {
+        "exit": 0,
+        "stdout": "^# fail 0$"
+      }
+    },
+    {
+      "id": "diff",
+      "tool": "shell",
+      "cmd": "git diff --stat",
+      "cwd": "app",
+      "timeout_s": 60,
+      "think_ms": 0,
+      "expect": {
+        "exit": 0,
+        "stdout": "1 file changed, 2 insertions\\(\\+\\), 2 deletions\\(-\\)"
+      }
+    }
+  ],
+  "teardown": null,
+  "verify": {
+    "files": {
+      "app/src/window.ts": "2d6a88d4640cc100b50e4ecc5e7835ac3a56d9642b0209f6c7b7f853630a6881",
+      "app/test/window.test.ts": "e50e016a600f1eff4a2411c4f2876059cf98ef1a9350e3e2045ec597d2a1d1db"
+    },
+    "report": {
+      "path": "app/report.tap",
+      "format": "tap",
+      "tests": [
+        "allows exactly max calls in a window",
+        "allows a call again when the oldest one leaves the window",
+        "counts each key on its own",
+        "prune drops only idle keys",
+        "parses quoted fields",
+        "keeps a trailing empty field"
+      ],
+      "nonce_test": "nonce {nonce}"
+    }
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "id": "python-postgres-transfers",
+  "version": "1",
+  "description": "Python web app on Postgres: start the database, migrate, run integration tests, fix a missing transaction",
+  "repo": "python-app",
+  "commit": "aa96580e4dd76919362e07440c44a37c4ef568d3",
+  "mirror": [
+    "asn1crypto-1.5.1-py2.py3-none-any.whl",
+    "bottle-0.13.5-py2.py3-none-any.whl",
+    "iniconfig-2.3.1-py3-none-any.whl",
+    "packaging-26.4-py3-none-any.whl",
+    "pg8000-1.31.8-py3-none-any.whl",
+    "pluggy-1.7.0-py3-none-any.whl",
+    "pygments-2.21.1-py3-none-any.whl",
+    "pytest-9.2.0-py3-none-any.whl",
+    "python_dateutil-4.0.0-py3-none-any.whl",
+    "scramp-1.5.0-py3-none-any.whl",
+    "tzdata-2026.6-py2.py3-none-any.whl"
+  ],
+  "requires": [
+    {
+      "name": "git",
+      "check": "command -v git",
+      "apt": [
+        "git",
+        "ca-certificates"
+      ],
+      "dnf": [
+        "git"
+      ]
+    },
+    {
+      "name": "python 3.10+ with venv",
+      "check": "python3 -c \"import sys,venv,ensurepip; sys.exit(sys.version_info < (3,10))\"",
+      "apt": [
+        "python3",
+        "python3-venv"
+      ],
+      "dnf": [
+        "python3"
+      ]
+    },
+    {
+      "name": "postgresql server",
+      "check": "ls /usr/lib/postgresql/*/bin/initdb /usr/pgsql-*/bin/initdb 2>/dev/null | grep -q . || command -v initdb",
+      "apt": [
+        "postgresql"
+      ],
+      "dnf": [
+        "postgresql-server",
+        "postgresql"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "clone",
+      "tool": "shell",
+      "cmd": "git clone -q -b main repo.bundle app && git -C app rev-parse HEAD",
+      "timeout_s": 300,
+      "think_ms": 2000,
+      "expect": {
+        "exit": 0,
+        "stdout": "^aa96580e4dd76919362e07440c44a37c4ef568d3$"
+      }
+    },
+    {
+      "id": "look",
+      "tool": "shell",
+      "cmd": "ls && cat app/web.py && cat migrations/*.sql",
+      "cwd": "app",
+      "timeout_s": 60,
+      "think_ms": 5000,
+      "expect": {
+        "exit": 0,
+        "stdout": "def transfer"
+      }
+    },
+    {
+      "id": "install",
+      "tool": "shell",
+      "cmd": "python3 -m venv .venv && .venv/bin/python -m pip install -q --disable-pip-version-check --no-index --find-links ../mirror -r requirements.txt",
+      "cwd": "app",
+      "timeout_s": 300,
+      "think_ms": 2000,
+      "expect": {
+        "exit": 0
+      }
+    },
+    {
+      "id": "start-db",
+      "tool": "shell",
+      "cmd": "sh ops/pg.sh start",
+      "cwd": "app",
+      "timeout_s": 120,
+      "think_ms": 1000,
+      "expect": {
+        "exit": 0,
+        "stdout": "^ready$"
+      }
+    },
+    {
+      "id": "migrate",
+      "tool": "shell",
+      "cmd": ".venv/bin/python -m app.migrate",
+      "cwd": "app",
+      "timeout_s": 120,
+      "think_ms": 2000,
+      "expect": {
+        "exit": 0,
+        "stdout": "applied 002_transfers.sql"
+      }
+    },
+    {
+      "id": "test-1",
+      "tool": "shell",
+      "cmd": ".venv/bin/python -m pytest -q -p no:cacheprovider",
+      "cwd": "app",
+      "timeout_s": 300,
+      "think_ms": 6000,
+      "expect": {
+        "exit": 1,
+        "stdout": "^FAILED tests/test_api.py::test_overdraft_is_refused_and_changes_nothing"
+      }
+    },
+    {
+      "id": "wrong-fix",
+      "tool": "edit",
+      "path": "app/app/web.py",
+      "old": "            return reply(409, {\"error\": \"insufficient funds\"})",
+      "new": "            db.run(\"ROLLBACK\")\n            return reply(409, {\"error\": \"insufficient funds\"})",
+      "think_ms": 4000
+    },
+    {
+      "id": "test-2",
+      "tool": "shell",
+      "cmd": ".venv/bin/python -m pytest -q -p no:cacheprovider",
+      "cwd": "app",
+      "timeout_s": 300,
+      "think_ms": 5000,
+      "expect": {
+        "exit": 1,
+        "stdout": "^FAILED tests/test_api.py::test_failed_transfer_leaves_no_trace"
+      }
+    },
+    {
+      "id": "right-fix-1",
+      "tool": "edit",
+      "path": "app/app/web.py",
+      "old": "        db.run(\"UPDATE accounts SET balance = balance - :a WHERE name = :n\", a=amount, n=t[\"from\"])",
+      "new": "        db.run(\"BEGIN\")\n        db.run(\"UPDATE accounts SET balance = balance - :a WHERE name = :n\", a=amount, n=t[\"from\"])",
+      "think_ms": 1000
+    },
+    {
+      "id": "right-fix-2",
+      "tool": "edit",
+      "path": "app/app/web.py",
+      "old": "        return reply(201, {\"ok\": True})",
+      "new": "        db.run(\"COMMIT\")\n        return reply(201, {\"ok\": True})",
+      "think_ms": 3000
+    },
+    {
+      "id": "test-3",
+      "tool": "shell",
+      "cmd": ".venv/bin/python -m pytest -q -p no:cacheprovider --junitxml=report.xml",
+      "cwd": "app",
+      "timeout_s": 300,
+      "think_ms": 2000,
+      "expect": {
+        "exit": 0,
+        "stdout": "6 passed"
+      }
+    },
+    {
+      "id": "diff",
+      "tool": "shell",
+      "cmd": "git diff --stat",
+      "cwd": "app",
+      "timeout_s": 60,
+      "think_ms": 0,
+      "expect": {
+        "exit": 0,
+        "stdout": "1 file changed, 3 insertions\\(\\+\\)"
+      }
+    }
+  ],
+  "teardown": "cd app && sh ops/pg.sh stop",
+  "verify": {
+    "files": {
+      "app/app/web.py": "da5cd30db2103d51eee2f4086b655949c4deb531a02e525805686c0d89182cf8",
+      "app/tests/test_api.py": "cdf584358f5a9d2435ae86f5e961107cbdb88861f110a1d74449a513bfe044a2"
+    },
+    "report": {
+      "path": "app/report.xml",
+      "format": "junit",
+      "tests": [
+        "test_transfer_moves_money",
+        "test_overdraft_is_refused_and_changes_nothing",
+        "test_failed_transfer_leaves_no_trace",
+        "test_negative_amount_is_refused",
+        "test_unknown_account"
+      ],
+      "nonce_test": "test_nonce[{nonce}]"
+    }
+  }
+}

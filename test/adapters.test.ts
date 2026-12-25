@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
-/* eslint-disable @typescript-eslint/unbound-method */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Budget } from '../core/budget.ts';
 import { loadProviderList } from '../core/config.ts';
