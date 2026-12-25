@@ -1,4 +1,4 @@
-# Build prompt: Boxscore, an AI sandbox benchmark
+# Build prompt: AI Sandbox Benchmark
 
 Paste everything below this line into a coding agent that has an empty repo, a shell and web access.
 
@@ -320,7 +320,7 @@ If a provider has zero successes, report cost per task as "not completed", not i
 - Hard budget caps per run, provider and day. Reserve the estimated worst-case cost before each create and stop when the cap would be exceeded.
 - Write every resource to a durable ledger **before** the create call, then update it with the returned ID. This catches resources whose create call timed out.
 - Clean up in `finally`, on SIGINT and SIGTERM, and at the start of the next run.
-- `boxscore reap` lists and deletes leftover resources belonging to our run IDs. It must never touch anything else.
+- `bench reap` lists and deletes leftover resources belonging to our run IDs. It must never touch anything else.
 - Set the shortest provider-side auto-stop that the test allows.
 - After each run, query the provider and fail loudly if any owned resource remains.
 - Use dedicated benchmark accounts with no production data.
@@ -353,21 +353,21 @@ One append-only JSONL record per attempt:
 }
 ```
 
-Use null for unknown values, never zero. Validate every record against a JSON Schema. Every published number must be traceable to its raw records with `boxscore explain <metric>`.
+Use null for unknown values, never zero. Validate every record against a JSON Schema. Every published number must be traceable to its raw records with `bench explain <metric>`.
 
 ## 14. CLI
 
 ```text
-boxscore providers                      list adapters, capabilities and missing keys
-boxscore doctor <provider>              check config and auth, creates nothing
-boxscore conform <provider> --live      run the adapter conformance test
-boxscore plan --config full.yaml        show attempts, duration and estimated cost
-boxscore run --config quick.yaml --live --budget 10
-boxscore resume <run_id>                continue without repeating finished attempts
-boxscore reap [--dry-run]               delete leftover benchmark resources
-boxscore report <run_id>                build JSON, CSV, Markdown and the site
-boxscore explain <metric>               trace a published number to raw records
-boxscore compare <run_a> <run_b>        show changes with uncertainty
+bench providers                      list adapters, capabilities and missing keys
+bench doctor <provider>              check config and auth, creates nothing
+bench conform <provider> --live      run the adapter conformance test
+bench plan --config full.yaml        show attempts, duration and estimated cost
+bench run --config quick.yaml --live --budget 10
+bench resume <run_id>                continue without repeating finished attempts
+bench reap [--dry-run]               delete leftover benchmark resources
+bench report <run_id>                build JSON, CSV, Markdown and the site
+bench explain <metric>               trace a published number to raw records
+bench compare <run_a> <run_b>        show changes with uncertainty
 ```
 
 Ship three configs:
@@ -415,7 +415,7 @@ A fast static site that works on a phone.
 Use `fake` to prove that:
 
 - a create call that times out after the provider made the sandbox does not leak it
-- killing the process mid-run leaves nothing behind after `boxscore reap`
+- killing the process mid-run leaves nothing behind after `bench reap`
 - the budget cap stops a run before it is exceeded, including under concurrency
 - a restarted process is caught by the survival check
 - an unsupported feature never counts as a failure or a zero
@@ -423,7 +423,7 @@ Use `fake` to prove that:
 - known latency distributions produce the correct percentiles and intervals
 - cost math handles rounding, minimum charges, active-CPU billing and failed attempts
 - secrets never appear in logs or results
-- `boxscore resume` does not duplicate attempts
+- `bench resume` does not duplicate attempts
 
 ## 18. Definition of done
 
