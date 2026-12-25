@@ -44,7 +44,7 @@ const HELP = `Self-hosted Firecracker benchmark
   metal reap                           delete leftover microVMs
   metal teardown                       remove the NAT rules that setup added
 
-Rented servers: latitude, ovh, hetzner, dedicat (stub, no public API yet)
+Rented servers: latitude, ovh, hetzner, phoenixnap, dedicat (stub, no public API yet)
   metal hosts                          list them, how they bill, and missing keys
   metal offers --on latitude           hourly servers in stock; orders nothing
   metal check --on latitude,ovh,hetzner --live --budget 10

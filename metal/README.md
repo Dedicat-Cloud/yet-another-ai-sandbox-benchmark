@@ -49,13 +49,14 @@ If you have no server, the script can rent one, check it, and delete it again.
 | `latitude` | Latitude.sh on-demand servers | hourly, no setup fee | `LATITUDESH_BEARER`, `LATITUDESH_PROJECT` |
 | `ovh` | OVHcloud Metal Instances | hourly, from $0.545 on 2026-12-25 | `OVH_APPLICATION_KEY`, `OVH_APPLICATION_SECRET`, `OVH_CONSUMER_KEY`, `OVH_PROJECT_ID`; `OVH_ENDPOINT` if not `ovh-eu` |
 | `hetzner` | Hetzner Server Auction | hourly, rounded up, no setup fee | `HETZNER_ROBOT_USER`, `HETZNER_ROBOT_PASSWORD` |
+| `phoenixnap` | phoenixNAP Bare Metal Cloud (US) | hourly from $0.08 on 2026-12-25, at least one hour, rounded up, plus $0.007 an hour for the IP block | `PNAP_CLIENT_ID`, `PNAP_CLIENT_SECRET` |
 | `dedicat` | nothing yet | stub; no public API | |
 
 ```bash
 pnpm metal hosts
-pnpm metal offers --on latitude,ovh,hetzner
-pnpm metal check --on latitude,ovh,hetzner --dry-run
-pnpm metal check --on latitude,ovh,hetzner --live --budget 10
+pnpm metal offers --on latitude,ovh,hetzner,phoenixnap
+pnpm metal check --on latitude,ovh,hetzner,phoenixnap --dry-run
+pnpm metal check --on latitude,ovh,hetzner,phoenixnap --live --budget 10
 ```
 
 For each provider, `check` rents the cheapest server with at least 32 GB, waits for it, confirms KVM works, copies this repo over, sets up Firecracker, runs the conformance test, **deletes the server, and asks the provider whether it is really gone**. Add `--bench` to run the fast benchmark there too and copy the results back.

@@ -15,6 +15,7 @@ import { Hetzner } from '../metal/hosts/hetzner.ts';
 import { HOSTS } from '../metal/hosts/index.ts';
 import { Latitude } from '../metal/hosts/latitude.ts';
 import { Ovh } from '../metal/hosts/ovh.ts';
+import { PhoenixNap } from '../metal/hosts/phoenixnap.ts';
 import type { Remote } from '../metal/hosts/remote.ts';
 import type { HostProvider, HostState, Offer, OrderSpec } from '../metal/hosts/types.ts';
 import { ROOT, RUN, tmp } from './helpers.ts';
@@ -271,6 +272,37 @@ describe('provider requests', () => {
     m.close();
   });
 
+  it('phoenixNAP: signs in once, adds the IP price, and deletes the IP block with the server', async () => {
+    vi.stubEnv('PNAP_CLIENT_ID', 'id');
+    vi.stubEnv('PNAP_CLIENT_SECRET', 'sec');
+    let status = 'powered-on';
+    const plan = (location: string, pricingModel: string, price: number) => ({ location, pricingModel, price, priceUnit: 'HOUR' });
+    const own = () => ({ id: 'srv-1', hostname: NAME, status, publicIpAddresses: ['2001:db8::1', '192.0.2.10'] });
+    const m = await mock({
+      'POST /auth/realms/BMC/protocol/openid-connect/token': () => ({ access_token: 'jwt', expires_in: 1800 }),
+      'GET /billing/v1/products?productCategory=SERVER': () => [{ productCode: 's1.c1.small', metadata: { ramInGb: 64, cpu: 'E-2276G', cpuCount: 1, coresPerCpu: 6 }, plans: [plan('PHX', 'HOURLY', 0.16), plan('ASH', 'HOURLY', 0.16), plan('PHX', 'ONE_MONTH_RESERVATION', 0.1)] }],
+      'GET /billing/v1/product-availability?productCategory=SERVER&minQuantity=1&showOnlyMinQuantityAvailable=true': () => [{ productCode: 's1.c1.small', locationAvailabilityDetails: [{ location: 'PHX', availableQuantity: 3 }, { location: 'ASH', availableQuantity: 0 }] }],
+      'POST /bmc/v1/ssh-keys': () => ({ id: 'k1' }),
+      'POST /bmc/v1/servers': () => ({ id: 'srv-1' }),
+      'GET /bmc/v1/servers/srv-1': own,
+      'GET /bmc/v1/servers': () => [own(), { id: 'srv-2', hostname: 'production', status: 'powered-on' }],
+      'POST /bmc/v1/servers/srv-1/actions/deprovision': () => ((status = 'deleting'), { result: 'ok' }),
+    });
+    const p = new PhoenixNap(m.base, m.base);
+    expect(await p.offers()).toEqual([offer({ plan: 's1.c1.small', location: 'PHX', cpu: 'E-2276G', threads: 12, hourly: 0.167 })]);
+    expect(await p.order(spec({ plan: 's1.c1.small', location: 'PHX' }))).toBe('srv-1');
+    expect(JSON.parse(m.hits.at(-1)?.body ?? '')).toEqual({ hostname: NAME, os: 'ubuntu/noble', type: 's1.c1.small', location: 'PHX', pricingModel: 'HOURLY', installDefaultSshKeys: false, sshKeyIds: ['k1'] });
+    expect(await p.get('srv-1')).toMatchObject({ status: 'ready', ip: '192.0.2.10' });
+    await p.destroy({ id: 'srv-1' });
+    expect(JSON.parse(m.hits.at(-1)?.body ?? '')).toEqual({ deleteIpBlocks: true });
+    // Still being deleted: it must stay on the list, and must not be deleted twice.
+    expect((await p.listOwned(RUN)).map((x) => x.id)).toEqual(['srv-1']);
+    await p.destroy({ id: 'srv-1' });
+    expect(m.hits.filter((h) => h.url.endsWith('deprovision'))).toHaveLength(1);
+    expect(m.hits.filter((h) => h.url.endsWith('/token'))).toHaveLength(1);
+    m.close();
+  });
+
   it('Hetzner: auction order, recognized by its key, cancelled at once', async () => {
     vi.stubEnv('HETZNER_ROBOT_USER', 'u');
     vi.stubEnv('HETZNER_ROBOT_PASSWORD', 'p');
@@ -322,8 +354,8 @@ describe('metal command line', () => {
     expect(cli(['check', '--on', 'latitude', '--live', '--budget', '5'])).toMatch(/needs LATITUDESH_BEARER/);
     expect(cli(['check', '--on', 'nope', '--live'])).toMatch(/Unknown provider/);
   });
-  it('lists all four providers', () => {
-    expect([...HOSTS.keys()]).toEqual(['latitude', 'ovh', 'hetzner', 'dedicat']);
+  it('lists every provider', () => {
+    expect([...HOSTS.keys()]).toEqual(['latitude', 'ovh', 'hetzner', 'phoenixnap', 'dedicat']);
     expect(cli(['hosts'])).toMatch(/dedicat.*STUB/);
   });
 });

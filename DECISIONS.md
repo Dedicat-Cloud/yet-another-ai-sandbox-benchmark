@@ -31,3 +31,4 @@ All dated 2026-12-25.
 | A rented server counts as deleted only when the provider stops listing it | A powered-off or half-deleted server can keep billing |
 | Euro prices count as 1.3 dollars for spending caps | Deliberately high, so a cap is never passed because of the exchange rate |
 | The conflict-of-interest note was removed from the bare-metal reports | The owner asked. The one-line disclosure in the main README and hosted report stays, as the spec requires |
+| phoenixNAP is the US server provider | The owner asked for a big US one. It is based in Phoenix, bills by the hour, and has a public API |
