@@ -271,7 +271,7 @@ export async function run(o: RunOptions): Promise<RunSummary> {
         region: { provider: null, controller: o.controllerRegion, rtt_ms: rttMs },
         versions: { harness: o.harness, sdk: provider.sdkVersion, image: s?.spec.image ?? null, trace: r.draft.trace },
         timings_ms: { ...s?.timings, ...r.draft.timings },
-        metrics: { ...r.draft.metrics, sandboxes: r.sessions.length, http_requests: sum(r.sessions.map((x) => x.net.requests)), suspected_sdk_retries: sum(r.sessions.map((x) => x.net.suspectedRetries)), cost_gaps: [...new Set(costs.flatMap((x) => x?.gaps ?? []))], controller },
+        metrics: { ...r.draft.metrics, sandboxes: r.sessions.length, http_requests: sum(r.sessions.map((x) => x.net.requests)), suspected_sdk_retries: sum(r.sessions.map((x) => x.net.suspectedRetries)), unit_wall_ms: wall, unit_size: u.keys.length, cost_gaps: [...new Set(costs.flatMap((x) => x?.gaps ?? []))], controller },
         verification: r.draft.verification,
         usage,
         cost_usd: {

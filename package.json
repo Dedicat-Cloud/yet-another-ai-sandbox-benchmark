@@ -2,6 +2,7 @@
   "name": "yet-another-ai-sandbox-benchmark",
   "version": "0.1.0",
   "private": true,
+  "license": "WTFPL",
   "type": "module",
   "description": "Open benchmark for AI agent sandboxes. Headline metric: cost per completed agent task.",
   "engines": {
@@ -13,6 +14,7 @@
   },
   "scripts": {
     "bench": "node cli/main.ts",
+    "metal": "node metal/main.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",

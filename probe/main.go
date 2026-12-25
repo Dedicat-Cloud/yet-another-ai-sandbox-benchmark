@@ -5,6 +5,7 @@
 //	probe time -- <sh command>                         run it, then report in-sandbox time on stderr
 //	probe survive start -dir D -mem-mb N [-port P]     start the survival daemon
 //	probe survive check -dir D [-net host:port]        check what survived, as JSON
+//	probe agent -vsock PORT                             serve exec and files to the host of a microVM
 package main
 
 import (
@@ -34,13 +35,15 @@ const version = "1"
 
 func main() {
 	if len(os.Args) < 2 {
-		fail(errors.New("usage: probe info|time|survive"))
+		fail(errors.New("usage: probe info|time|survive|agent"))
 	}
 	switch os.Args[1] {
 	case "info":
 		emit(info())
 	case "time":
 		timeCmd(os.Args[2:])
+	case "agent":
+		agent(os.Args[2:])
 	case "survive":
 		survive(os.Args[2:])
 	default:

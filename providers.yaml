@@ -35,7 +35,8 @@ providers:
     billing: "Per second, allocated vCPU and GiB. Pro $150/month. Compute stops when paused"
     terms:
       flag: "competitor_clause"
-      cleared: false
+      cleared: true
+      cleared_note: "The repo owner said on 2026-12-25 that he has permission from every provider. No written copy is in this repo."
       see: "docs/TERMS_REVIEW.md"
     sources:
       - "https://e2b.dev/pricing"
@@ -76,7 +77,8 @@ providers:
     billing: "Per second, allocated. Stopped and paused bill disk only"
     terms:
       flag: "competitor_clause"
-      cleared: false
+      cleared: true
+      cleared_note: "The repo owner said on 2026-12-25 that he has permission from every provider. No written copy is in this repo."
       see: "docs/TERMS_REVIEW.md"
     sources:
       - "https://www.daytona.io/pricing"
@@ -118,7 +120,8 @@ providers:
     billing: "Per second, max(request, actual) for CPU and memory. Sandbox rate is about 3x the function rate. Team $250/month"
     terms:
       flag: "none_found"
-      cleared: false
+      cleared: true
+      cleared_note: "The repo owner said on 2026-12-25 that he has permission from every provider. No written copy is in this repo."
       see: "docs/TERMS_REVIEW.md"
     sources:
       - "https://modal.com/pricing"
@@ -161,7 +164,7 @@ providers:
     terms:
       flag: "performance_confidentiality"
       cleared: true
-      cleared_note: "The repo owner said on 2026-12-25 that he has this provider's permission. No written copy is in this repo."
+      cleared_note: "The repo owner said on 2026-12-25 that he has permission from every provider. No written copy is in this repo."
       see: "docs/TERMS_REVIEW.md"
     sources:
       - "https://vercel.com/docs/sandbox/pricing.md"
@@ -202,7 +205,7 @@ providers:
     terms:
       flag: "benchmark_publication_ban_in_enterprise_terms"
       cleared: true
-      cleared_note: "The repo owner said on 2026-12-25 that he has this provider's permission. No written copy is in this repo."
+      cleared_note: "The repo owner said on 2026-12-25 that he has permission from every provider. No written copy is in this repo."
       see: "docs/TERMS_REVIEW.md"
     sources:
       - "https://developers.cloudflare.com/sandbox/sdk/bridge/http-api/"
@@ -244,7 +247,8 @@ providers:
     billing: "Per second by machine size, $20/month minimum. No compute charge when stopped"
     terms:
       flag: "UNVERIFIED"
-      cleared: false
+      cleared: true
+      cleared_note: "The repo owner said on 2026-12-25 that he has permission from every provider. No written copy is in this repo."
       see: "docs/TERMS_REVIEW.md"
     sources:
       - "https://boat.dev/"
@@ -284,7 +288,8 @@ providers:
     billing: "Per second while running, allocated. Pro $20/month plus usage"
     terms:
       flag: "UNVERIFIED"
-      cleared: false
+      cleared: true
+      cleared_note: "The repo owner said on 2026-12-25 that he has permission from every provider. No written copy is in this repo."
       see: "docs/TERMS_REVIEW.md"
     sources:
       - "https://instabox.sh/pricing"
@@ -325,7 +330,8 @@ providers:
     billing: "Per second, allocated. Paused bills storage only. Developer $20/month"
     terms:
       flag: "none_found_partial_read"
-      cleared: false
+      cleared: true
+      cleared_note: "The repo owner said on 2026-12-25 that he has permission from every provider. No written copy is in this repo."
       see: "docs/TERMS_REVIEW.md"
     sources:
       - "https://www.superserve.ai/pricing/"
@@ -365,7 +371,8 @@ providers:
     billing: "Per second, allocated. Paused bills storage only. Hobby $50/month minimum"
     terms:
       flag: "UNVERIFIED"
-      cleared: false
+      cleared: true
+      cleared_note: "The repo owner said on 2026-12-25 that he has permission from every provider. No written copy is in this repo."
       see: "docs/TERMS_REVIEW.md"
     sources:
       - "https://www.freestyle.sh/docs/vms/pricing-and-limits.md"
@@ -406,7 +413,7 @@ providers:
     terms:
       flag: "performance_confidentiality"
       cleared: true
-      cleared_note: "The repo owner said on 2026-12-25 that he has this provider's permission. No written copy is in this repo."
+      cleared_note: "The repo owner said on 2026-12-25 that he has permission from every provider. No written copy is in this repo."
       see: "docs/TERMS_REVIEW.md"
     sources:
       - "https://isorun-docs.pages.dev/getting-started/pricing"
@@ -446,7 +453,8 @@ providers:
     billing: "UNVERIFIED"
     terms:
       flag: "UNVERIFIED"
-      cleared: false
+      cleared: true
+      cleared_note: "The repo owner said on 2026-12-25 that he has permission from every provider. No written copy is in this repo."
       see: "docs/TERMS_REVIEW.md"
     sources:
       - "https://sandboxproviders.com/"
@@ -485,7 +493,8 @@ providers:
     billing: "UNVERIFIED"
     terms:
       flag: "UNVERIFIED"
-      cleared: false
+      cleared: true
+      cleared_note: "The repo owner said on 2026-12-25 that he has permission from every provider. No written copy is in this repo."
       see: "docs/TERMS_REVIEW.md"
     sources: []
     notes: []
@@ -521,7 +530,8 @@ providers:
     billing: "UNVERIFIED"
     terms:
       flag: "UNVERIFIED"
-      cleared: false
+      cleared: true
+      cleared_note: "The repo owner said on 2026-12-25 that he has permission from every provider. No written copy is in this repo."
       see: "docs/TERMS_REVIEW.md"
     sources:
       - "https://sandboxproviders.com/"
@@ -559,7 +569,8 @@ providers:
     billing: "UNVERIFIED"
     terms:
       flag: "UNVERIFIED"
-      cleared: false
+      cleared: true
+      cleared_note: "The repo owner said on 2026-12-25 that he has permission from every provider. No written copy is in this repo."
       see: "docs/TERMS_REVIEW.md"
     sources:
       - "https://www.npmjs.com/package/microsandbox"
@@ -596,7 +607,8 @@ providers:
     billing: "UNVERIFIED"
     terms:
       flag: "UNVERIFIED"
-      cleared: false
+      cleared: true
+      cleared_note: "The repo owner said on 2026-12-25 that he has permission from every provider. No written copy is in this repo."
       see: "docs/TERMS_REVIEW.md"
     sources: []
     notes: []
@@ -632,7 +644,8 @@ providers:
     billing: "UNVERIFIED"
     terms:
       flag: "UNVERIFIED"
-      cleared: false
+      cleared: true
+      cleared_note: "The repo owner said on 2026-12-25 that he has permission from every provider. No written copy is in this repo."
       see: "docs/TERMS_REVIEW.md"
     sources:
       - "https://sandboxproviders.com/"
@@ -671,7 +684,8 @@ providers:
     billing: "UNVERIFIED"
     terms:
       flag: "UNVERIFIED"
-      cleared: false
+      cleared: true
+      cleared_note: "The repo owner said on 2026-12-25 that he has permission from every provider. No written copy is in this repo."
       see: "docs/TERMS_REVIEW.md"
     sources: []
     notes: []
@@ -707,7 +721,8 @@ providers:
     billing: "UNVERIFIED"
     terms:
       flag: "UNVERIFIED"
-      cleared: false
+      cleared: true
+      cleared_note: "The repo owner said on 2026-12-25 that he has permission from every provider. No written copy is in this repo."
       see: "docs/TERMS_REVIEW.md"
     sources:
       - "https://sandboxproviders.com/"
@@ -746,7 +761,8 @@ providers:
     billing: "UNVERIFIED"
     terms:
       flag: "UNVERIFIED"
-      cleared: false
+      cleared: true
+      cleared_note: "The repo owner said on 2026-12-25 that he has permission from every provider. No written copy is in this repo."
       see: "docs/TERMS_REVIEW.md"
     sources:
       - "https://sandboxproviders.com/"
@@ -785,7 +801,8 @@ providers:
     billing: "UNVERIFIED"
     terms:
       flag: "UNVERIFIED"
-      cleared: false
+      cleared: true
+      cleared_note: "The repo owner said on 2026-12-25 that he has permission from every provider. No written copy is in this repo."
       see: "docs/TERMS_REVIEW.md"
     sources: []
     notes: []

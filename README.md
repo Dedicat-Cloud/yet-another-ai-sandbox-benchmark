@@ -60,7 +60,7 @@ The simulator needs Linux. On macOS or Windows, use a Linux container or VM. Rea
    pnpm bench reap
    ```
 
-Some providers' terms have not been cleared for benchmarking. The tool stops and tells you what to read. See [docs/TERMS_REVIEW.md](docs/TERMS_REVIEW.md).
+The project owner has permission to benchmark these providers. If you run this yourself, check that their terms allow it: [docs/TERMS_REVIEW.md](docs/TERMS_REVIEW.md).
 
 ## Fast mode
 
@@ -71,6 +71,16 @@ Add `--fast` to any config. Pauses of 5 minutes, 1 hour and 24 hours become one 
 | `smoke` | one attempt of each operation | about 3 min | about 3 min |
 | `quick` | startup, 5-minute pause, Node agent task, cost | about 36 min | about 6 min |
 | `full` | everything built so far, for 7 or more days | days | about 15 min |
+
+## Compare with your own server
+
+A separate script runs the same tests in Firecracker microVMs on bare metal and shows how busy a server must be to beat each hosted provider on cost. The price comparison needs no server:
+
+```bash
+pnpm metal cost --server-monthly 250 --server-mem 256 --server-threads 64
+```
+
+See [metal/README.md](metal/README.md).
 
 ## Commands
 
@@ -105,4 +115,6 @@ Run them as `pnpm bench <command>`. `pnpm bench --help` lists the options.
 
 To work on the code, run `pnpm check` (types, lint and tests).
 
-No license has been chosen yet. Until one is added, all rights are reserved.
+## License
+
+[WTFPL version 2](LICENSE), the same as YABS. The software comes with no warranty. The prebuilt probe includes parts of Go under its [BSD license](probe/dist/GO-LICENSE).

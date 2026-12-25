@@ -11,13 +11,16 @@ Updated 2026-12-25.
 - Core: ledger, budget caps, reaper, statuses, record schema, statistics, resume, time limit, fast mode. All section 17 tests pass.
 - Suites: startup, pause and resume, agent task 1 (Node), agent task 2 (Python and Postgres), YABS (with a stand-in script).
 - Cost model, cost scenarios, and the Markdown, JSON and CSV reports.
+- Bare-metal cost comparison, density steps and report.
 - Commands: providers, doctor, conform, plan, run, resume, reap, report, explain, compare.
 
 ## UNVERIFIED: written from docs and SDK source, never run live
 
 E2B, Daytona, Boat, Modal, Vercel, Cloudflare, InstaBox, Superserve, Freestyle, Isorun.
 
-They type-check against each vendor's own SDK, except Cloudflare, which was tested against a mock of its documented HTTP API. That does not prove they work. Each `PROVIDER.md` lists what to check first.
+The self-hosted Firecracker runner (`pnpm metal`) is also UNVERIFIED. It was tested against a stand-in for the binary; the guest agent and boot script were tested on real disks. No real microVM has booted.
+
+The adapters type-check against each vendor's own SDK, except Cloudflare, which was tested against a mock of its documented HTTP API. That does not prove they work. Each `PROVIDER.md` lists what to check first.
 
 ## Not built
 
@@ -35,12 +38,12 @@ They type-check against each vendor's own SDK, except Cloudflare, which was test
 2. Finish `PRIOR_ART.md`: five of seven repos could not be opened, and no commit SHAs were visible.
 3. Vendor YABS with `scripts/vendor-yabs.sh`.
 4. Recheck fields marked `unverified` in `pricing/2026-12-25.yaml`.
-5. Find and read the terms for Boat, InstaBox and Freestyle, and Cloudflare's self-serve terms.
-6. Get the project owner's review of the methodology.
+5. Keep a written copy of each provider's permission. The owner said on 2026-12-25 that he has all of them.
+6. Run `pnpm metal setup`, `conform` and `run --fast` on a real server with KVM.
+7. Get the project owner's review of the methodology.
 
-## Open questions for the owner
+## Settled by the owner on 2026-12-25
 
-1. **License for the original code?** Recommended: Apache-2.0, for its patent grant, or MIT, for brevity. Until one is added the code is all rights reserved, so others cannot legally reuse it once the repo is public.
-2. Can you file the written permissions from Vercel, Cloudflare and Isorun? Vendors will ask.
-3. E2B and Daytona bar competitive use, and DEDICAT sells hosting. Will you ask them for permission, or accept the risk by flag?
-4. Are fixture repos written for this project acceptable for the agent tasks, or do you want third-party ones?
+- License: the same as YABS, WTFPL version 2
+- Permission: held from every provider
+- Agent tasks may use the small repos written for this project

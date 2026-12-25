@@ -9,4 +9,5 @@
 - **Exact bills.** Costs are estimates from list prices until they are compared with real invoices.
 - **Hidden retries everywhere.** Isorun's HTTP/3 transport is invisible to our counter, and gRPC retries may be.
 - **Leaks at two providers.** Cloudflare's bridge and Isorun cannot list sandboxes by name. If a create never answers there, only the provider's own timer ends that sandbox.
+- **What self-hosting really takes.** The bare-metal comparison leaves out failover, hardening and, unless you add it, your time.
 - **Agent tasks at scale.** The fixture repos are small and written for this project.

@@ -162,7 +162,6 @@ describe('command line', () => {
     [[...base, '--providers', 'isorun'], {}, /--live/],
     [[...base, '--providers', 'isorun', '--live'], {}, /needs --budget/],
     [[...base, '--providers', 'isorun', '--live', '--budget', '1'], {}, /needs ISORUN_API_KEY/],
-    [[...base, '--providers', 'e2b', '--live', '--budget', '1'], { E2B_API_KEY: 'x' }, /Nobody has cleared e2b/],
     [[...base, '--providers', 'fake,e2b', '--live', '--budget', '1'], { E2B_API_KEY: 'x' }, /Do not mix/],
     [[...base, '--simulate', '--budget', 'lots'], {}, /must be a number/],
   ])('refuses %j', (args, env, why) => {

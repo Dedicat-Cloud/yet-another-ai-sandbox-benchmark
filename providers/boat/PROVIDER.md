@@ -4,7 +4,7 @@
 
 - SDK: @boatdev/sdk@1.17.0
 - Keys: `BOAT_API_KEY`
-- Terms: UNVERIFIED, not cleared. See [docs/TERMS_REVIEW.md](../../docs/TERMS_REVIEW.md)
+- Terms: UNVERIFIED, cleared by the owner. See [docs/TERMS_REVIEW.md](../../docs/TERMS_REVIEW.md)
 - Prices: [pricing/2026-12-25.yaml](../../pricing/2026-12-25.yaml). Not stated by the vendor: minimum_s, egress_gib
 
 ## Things to know

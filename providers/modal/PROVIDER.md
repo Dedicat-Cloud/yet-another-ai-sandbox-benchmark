@@ -4,7 +4,7 @@
 
 - SDK: modal@0.12.1
 - Keys: `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET`
-- Terms: none_found, not cleared. See [docs/TERMS_REVIEW.md](../../docs/TERMS_REVIEW.md)
+- Terms: none_found, cleared by the owner. See [docs/TERMS_REVIEW.md](../../docs/TERMS_REVIEW.md)
 - Prices: [pricing/2026-12-25.yaml](../../pricing/2026-12-25.yaml). Not stated by the vendor: minimum_s, vcpu_per_core, snapshot_gib_month
 
 ## Things to know

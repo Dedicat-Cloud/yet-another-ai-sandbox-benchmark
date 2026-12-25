@@ -17,5 +17,5 @@
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["cli", "core", "providers", "suites", "stats", "report", "test", "vitest.config.ts"]
+  "include": ["cli", "core", "providers", "suites", "stats", "report", "metal", "test", "vitest.config.ts"]
 }

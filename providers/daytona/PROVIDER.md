@@ -4,7 +4,7 @@
 
 - SDK: @daytona/sdk@2.19.0
 - Keys: `DAYTONA_API_KEY`
-- Terms: competitor_clause, not cleared. See [docs/TERMS_REVIEW.md](../../docs/TERMS_REVIEW.md)
+- Terms: competitor_clause, cleared by the owner. See [docs/TERMS_REVIEW.md](../../docs/TERMS_REVIEW.md)
 - Prices: [pricing/2026-12-25.yaml](../../pricing/2026-12-25.yaml). Not stated by the vendor: minimum_s, disk_included_gib, snapshot_gib_month, egress_gib
 
 ## Things to know
