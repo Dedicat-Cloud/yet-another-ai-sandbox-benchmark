@@ -1,4 +1,4 @@
-# sandbrawl
+# Boxscore
 
 An open benchmark for AI agent sandboxes. The headline metric is **cost per completed agent task**.
 
