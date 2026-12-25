@@ -1,0 +1,28 @@
+# Everything built so far. Spread it over at least 7 days with --max-minutes and bench resume.
+# Not built yet, so not here: snapshot and fork, CPU, disk, network, agent tasks 3 to 5, reliability
+# soak, capabilities, the 2 GB custom image, and bursts of 1,000.
+name: full
+size: { vcpus: 2, memGiB: 4, diskGiB: 10 }
+budget: { run_usd: 200, provider_usd: 25, day_usd: 50 }
+suites:
+  - suite: startup
+    cases:
+      - { id: single_stock, batches: 50, per_batch: 2, options: { alive_check_s: 60 } }
+      - { id: burst_10_stock, batches: 10, burst: 10, options: { alive_check_s: 60, measure_size: false } }
+      - { id: burst_100_stock, batches: 3, burst: 100, options: { alive_check_s: 60, measure_size: false } }
+  - suite: pause_resume
+    cases:
+      - { id: light_5m, batches: 10, options: { pause_s: 300, mem_mb: 64 } }
+      - { id: heavy_5m, batches: 10, options: { pause_s: 300, mem_mb: 2048 } }
+      - { id: light_1h, batches: 5, options: { pause_s: 3600, mem_mb: 64 } }
+      - { id: heavy_1h, batches: 5, options: { pause_s: 3600, mem_mb: 2048 } }
+      - { id: light_24h, batches: 2, options: { pause_s: 86400, mem_mb: 64 } }
+  - suite: agent_task
+    cases:
+      - { id: node, batches: 30, options: { trace: node-rate-limiter, think: false } }
+      - { id: node_think, batches: 30, options: { trace: node-rate-limiter, think: true } }
+      - { id: python_postgres, batches: 30, options: { trace: python-postgres-transfers, think: false } }
+      - { id: python_postgres_think, batches: 30, options: { trace: python-postgres-transfers, think: true } }
+  - suite: yabs
+    cases:
+      - { id: baseline, batches: 1 }

@@ -5,7 +5,7 @@ import { cpus, freemem, loadavg } from 'node:os';
 import { join } from 'node:path';
 import type { AttemptContext, CaseConfig, Draft, Suite } from '../suites/types.ts';
 import { Budget } from './budget.ts';
-import { now } from './clock.ts';
+import { now, sleep } from './clock.ts';
 import type { BenchConfig } from './config.ts';
 import type { PriceBook } from './cost.ts';
 import { worstCase } from './cost.ts';
@@ -109,6 +109,9 @@ export interface RunOptions {
   harness: string;
   controllerRegion: string | null;
   log: (m: string) => void;
+  mode: 'fast' | 'normal';
+  /** Stop starting new work after this long. Finished work is kept, and `resume` can continue. */
+  maxMinutes: number | null;
   /** Set by the CLI on SIGINT or SIGTERM. */
   signal?: AbortSignal;
 }
@@ -130,6 +133,7 @@ export const spendPath = (resultsDir: string): string => join(resultsDir, 'spend
 export interface Manifest {
   run_id: string;
   simulated: boolean;
+  mode: 'fast' | 'normal';
   created_at: string;
   config: BenchConfig;
   providers: string[];
@@ -176,7 +180,7 @@ export async function run(o: RunOptions): Promise<RunSummary> {
   await reap(ledger, o.providers, { dryRun: false, log });
 
   const manifest: Manifest = {
-    run_id: o.runId, simulated: o.simulated, created_at: new Date().toISOString(), config: o.cfg, providers: ids, harness: o.harness, node: process.version,
+    run_id: o.runId, simulated: o.simulated, mode: o.mode, created_at: new Date().toISOString(), config: o.cfg, providers: ids, harness: o.harness, node: process.version,
     price_file: o.prices.file, retry_policies: Object.fromEntries([...o.providers].map(([k, p]) => [k, p.retryPolicy])), finished_at: null, stopped: null, leftovers: null,
   };
   writeManifest(o.resultsDir, manifest);
@@ -191,6 +195,7 @@ export async function run(o: RunOptions): Promise<RunSummary> {
   const rtt = new Map<string, Promise<number | null>>();
   let stopped: string | null = null;
   let completed = 0;
+  let timedOut = false;
 
   const runUnit = async (u: Unit): Promise<void> => {
     const provider = mustGet(o.providers, u.provider, 'provider');
@@ -281,20 +286,43 @@ export async function run(o: RunOptions): Promise<RunSummary> {
     for (const r of rows) log(`${r.status.padEnd(13)} ${r.attempt_key}${r.error ? `  ${r.error.message.slice(0, 160)}` : ''}${r.void ? `  VOID: ${r.void}` : ''}`);
   };
 
-  // Blocks run one after another so that providers stay interleaved in time.
+  // Blocks run one after another so that providers stay interleaved in time. A provider never has two
+  // units in flight, so its attempts do not compete with each other.
+  const busy = new Set<string>();
+  const t0 = now();
   const blocks = new Map<number, Unit[]>();
   for (const u of todo) blocks.set(u.batch, [...(blocks.get(u.batch) ?? []), u]);
   for (const block of blocks.values()) {
     const queue = [...block];
+    const next = (): Unit | undefined => {
+      const i = queue.findIndex((u) => !busy.has(u.provider));
+      return i < 0 ? undefined : queue.splice(i, 1)[0];
+    };
     const worker = async (): Promise<void> => {
-      for (let u = queue.shift(); u; u = queue.shift()) {
+      while (queue.length > 0) {
         if (stopped || o.signal?.aborted) return;
-        await runUnit(u);
+        const u = next();
+        if (!u) {
+          await sleep(20);
+          continue;
+        }
+        const need = mustGet(o.suites, u.suite, 'suite').seconds(u.case).typical * 1000;
+        if (o.maxMinutes !== null && now() - t0 + need > o.maxMinutes * 60_000) {
+          timedOut = true;
+          continue;
+        }
+        busy.add(u.provider);
+        try {
+          await runUnit(u);
+        } finally {
+          busy.delete(u.provider);
+        }
       }
     };
     await Promise.all(Array.from({ length: Math.min(o.cfg.concurrency, block.length) }, worker));
   }
 
+  if (timedOut) stopped ??= `${o.maxMinutes}-minute limit: some attempts were not started`;
   if (o.signal?.aborted) stopped ??= 'interrupted';
   await Promise.all([...open].map((s) => s.close()));
   const r = await reap(ledger, o.providers, { dryRun: false, runId: o.runId, log });

@@ -37,7 +37,7 @@ export function bench(opts: Omit<FakeOptions, 'stateDir'> = {}, dir = tmp()): Be
     run: (config, over = {}) =>
       run({
         runId: RUN, resultsDir: dir, cacheDir: join(dir, 'cache'), cfg: config, budget: config.budget, providers: new Map<string, SandboxProvider>([['fake', fake]]), suites: SUITES,
-        classOf: () => 'control', prices, redactor: new Redactor([]), simulated: true, harness: 'test', controllerRegion: null, log: (m) => logs.push(m), ...over,
+        classOf: () => 'control', prices, redactor: new Redactor([]), simulated: true, mode: 'normal', maxMinutes: null, harness: 'test', controllerRegion: null, log: (m) => logs.push(m), ...over,
       }),
   };
 }

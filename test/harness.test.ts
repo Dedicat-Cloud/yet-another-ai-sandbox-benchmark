@@ -94,7 +94,7 @@ describe('budget', () => {
   it('stops the run before the cap, also under concurrency', async () => {
     const b = bench();
     // Worst case for 300 s of 2 vCPU / 4 GiB / 10 GiB at the simulated price is about $0.0134.
-    const c = cfg(quickStartup({ batches: 1, per_batch: 20 }), { concurrency: 8, budget: { run_usd: 0.05, provider_usd: 1, day_usd: 1 } });
+    const c = cfg(quickStartup({ burst: 20 }), { budget: { run_usd: 0.05, provider_usd: 1, day_usd: 1 } });
     const s = await b.run(c);
     expect(s.stopped).toMatch(/run cap/);
     expect(s.spentUsd).toBeLessThanOrEqual(0.05);

@@ -49,8 +49,8 @@ describe('intervals', () => {
     };
     expect(w(together)).toBeGreaterThan(2 * w(alone));
   });
-  it('gives no interval from a single batch', () => {
-    expect(bootstrapCi(samples(100, 1, 'x'), (v) => percentile(v, 0.5), 's')).toBeNull();
+  it('gives no interval from fewer than 5 batches', () => {
+    expect(bootstrapCi(samples(100, 4, 'x'), (v) => percentile(v, 0.5), 's')).toBeNull();
   });
   it('matches published Wilson values', () => {
     const w = wilson(8, 10) as [number, number];

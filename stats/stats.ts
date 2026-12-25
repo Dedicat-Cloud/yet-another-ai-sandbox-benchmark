@@ -42,10 +42,13 @@ function groupByBatch(xs: readonly Sample[]): number[][] {
 
 const RESAMPLES = 2000;
 
-/** Runs in a batch share a moment and a host, so whole batches are resampled. Needs at least 2 batches. */
+/** Below this, resampling gives an interval that looks far more certain than it is. */
+export const MIN_BATCHES = 5;
+
+/** Runs in a batch share a moment and a host, so whole batches are resampled. */
 export function bootstrapCi(xs: readonly Sample[], stat: (v: number[]) => number | null, seed: string, resamples = RESAMPLES): [number, number] | null {
   const groups = groupByBatch(xs);
-  if (groups.length < 2) return null;
+  if (groups.length < MIN_BATCHES) return null;
   const r = rng(seed);
   const out: number[] = [];
   for (let i = 0; i < resamples; i++) {
@@ -97,7 +100,7 @@ export function compareMedians(a: readonly Sample[], b: readonly Sample[], seed:
   const mb = med(b.map((x) => x.value));
   const ga = groupByBatch(a);
   const gb = groupByBatch(b);
-  if (ma === null || mb === null || ga.length < 2 || gb.length < 2) return { a: ma, b: mb, diff: ma !== null && mb !== null ? mb - ma : null, ci95: null, verdict: 'not_enough_data' };
+  if (ma === null || mb === null || ga.length < MIN_BATCHES || gb.length < MIN_BATCHES) return { a: ma, b: mb, diff: ma !== null && mb !== null ? mb - ma : null, ci95: null, verdict: 'not_enough_data' };
   const r = rng(seed);
   const pick = (g: number[][]): number[] => g.flatMap(() => g[Math.floor(r() * g.length)] as number[]);
   const d: number[] = [];
