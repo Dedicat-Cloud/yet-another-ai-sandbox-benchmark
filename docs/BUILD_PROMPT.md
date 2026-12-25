@@ -1,4 +1,4 @@
-# Build prompt: AI Sandbox Benchmark
+# Build prompt: Yet Another AI Sandbox Benchmark
 
 Paste everything below this line into a coding agent that has an empty repo, a shell and web access.
 

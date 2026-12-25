@@ -1,4 +1,4 @@
-# AI Sandbox Benchmark
+# Yet Another AI Sandbox Benchmark
 
 An open benchmark for AI agent sandboxes. The headline metric is **cost per completed agent task**.
 
