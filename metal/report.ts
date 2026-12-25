@@ -29,8 +29,6 @@ export interface MetalReport {
   statuses: Record<string, number>;
 }
 
-export const DISCLOSURE = '**Conflict of interest:** the author founded DEDICAT, which sells dedicated servers. This page compares renting a server with hosted sandboxes, so check the numbers yourself. Every input is shown and every number can be recomputed.';
-
 export const NOT_INCLUDED = [
   'Your time to run, patch, secure and monitor the server, unless you set --ops-monthly',
   'A second server for failover. One server is a single point of failure; a hosted provider is not',
@@ -82,7 +80,7 @@ export function hourlyMarkdown(rows: HourlyRow[], s: Server, capacity: number): 
 
 export function metalMarkdown(r: MetalReport): string {
   const h = r.server.host;
-  const L = [`# Self-hosted Firecracker report: ${r.run_id}`, '', DISCLOSURE, ''];
+  const L = [`# Self-hosted Firecracker report: ${r.run_id}`, ''];
   for (const w of r.warnings) L.push(`> **${w}**`, '');
   L.push(`Host: ${h.cpu}, ${h.threads} threads, ${h.memGiB.toFixed(0)} GiB RAM, kernel ${h.kernel}. ${r.server.firecracker}. MicroVMs of ${r.server.size.vcpus} vCPU / ${r.server.size.memGiB} GiB.`, '');
   L.push(`Attempts by status: ${Object.entries(r.statuses).map(([k, v]) => `${k} ${v}`).join(', ')}.`, '');

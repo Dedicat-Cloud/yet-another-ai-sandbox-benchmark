@@ -10,6 +10,7 @@ import { worstCase } from '../core/cost.ts';
 import { fromProvider } from '../core/errors.ts';
 import { Ledger } from '../core/ledger.ts';
 import { CloudflareProvider, parseExecStream } from '../providers/cloudflare/index.ts';
+import { isNotFound } from '../providers/common.ts';
 import { FakeProvider, type FakeOptions } from '../providers/fake/index.ts';
 import { ADAPTER_IDS, loadProvider } from '../providers/registry.ts';
 import { prices, ROOT, RUN, tmp } from './helpers.ts';
@@ -117,4 +118,6 @@ it('sorts SDK errors into quota, timeout and failure', () => {
   expect(fromProvider('c', err({ status: 503, code: 'capacity_limit' })).status).toBe('failed');
   expect(fromProvider('c', err({ name: 'TimeoutError' })).status).toBe('timeout');
   expect(fromProvider('c', err({ status: 500 })).status).toBe('failed');
+  // A 404 must still read as "already gone" after it has been wrapped.
+  expect(isNotFound(fromProvider('c', err({ status: 404 })))).toBe(true);
 });

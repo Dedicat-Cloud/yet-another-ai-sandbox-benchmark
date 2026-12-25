@@ -20,6 +20,8 @@ E2B, Daytona, Boat, Modal, Vercel, Cloudflare, InstaBox, Superserve, Freestyle, 
 
 The self-hosted Firecracker runner (`pnpm metal`) is also UNVERIFIED. It was tested against a stand-in for the binary; the guest agent and boot script were tested on real disks. No real microVM has booted.
 
+The server rental clients for Latitude.sh, OVHcloud and Hetzner are UNVERIFIED too. They were tested against mock APIs, and the SSH step against a real local SSH server. No server has been rented. DEDICAT is a stub until it has a public API.
+
 The adapters type-check against each vendor's own SDK, except Cloudflare, which was tested against a mock of its documented HTTP API. That does not prove they work. Each `PROVIDER.md` lists what to check first.
 
 ## Not built
@@ -39,7 +41,7 @@ The adapters type-check against each vendor's own SDK, except Cloudflare, which 
 3. Vendor YABS with `scripts/vendor-yabs.sh`.
 4. Recheck fields marked `unverified` in `pricing/2026-12-25.yaml`.
 5. Keep a written copy of each provider's permission. The owner said on 2026-12-25 that he has all of them.
-6. Run `pnpm metal setup`, `conform` and `run --fast` on a real server with KVM.
+6. Run `pnpm metal check --on latitude,ovh,hetzner --live --budget 10 --bench`, which needs those providers' keys.
 7. Get the project owner's review of the methodology.
 
 ## Settled by the owner on 2026-12-25

@@ -143,11 +143,11 @@ describe('cost comparison', () => {
     const [r] = hourly(prices, new Map([['boat', SIZE]]), { ...SERVER, monthlyUsd: 5000 }, 4);
     expect(r?.break_even_share).toBeGreaterThan(1);
   });
-  it('puts the conflict of interest, nested virtualization and estimates up front', async () => {
+  it('puts nested virtualization and estimates up front', async () => {
     const m = make();
     await go(m, [{ suite: 'startup', cases: [caseOf({ id: 's', options: { alive_check_s: 0, measure_size: false } })] }]);
     const host: HostFacts = { cpu: 'c', threads: 16, memGiB: 64, kernel: 'k', arch: 'x64', virtualized: true, kvm: true, free_disk_gib: 1 };
     const md = metalMarkdown(buildMetal({ manifest: readManifest(m.dir, RUN), server: { server: SERVER, host, capacity: 10, cpu_overcommit: 4, size: SIZE, firecracker: 'stub' }, records: [...unit(1, 36), ...unit(10, 72)], hosted: [], prices, sizes: new Map([['e2b', SIZE]]) }));
-    for (const s of ['Conflict of interest', 'NOT BARE METAL', 'ESTIMATES', 'single point of failure', '| e2b |']) expect(md).toContain(s);
+    for (const s of ['NOT BARE METAL', 'ESTIMATES', 'single point of failure', '| e2b |']) expect(md).toContain(s);
   });
 });

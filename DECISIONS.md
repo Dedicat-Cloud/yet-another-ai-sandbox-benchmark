@@ -26,3 +26,8 @@ All dated 2026-12-25.
 | A server's cost per task uses its whole cost and measured task rate | Splitting the cost by theoretical capacity would flatter the server |
 | Pausing a self-hosted VM frees its memory | Hosted providers stop charging for compute on pause, so this is the fair match |
 | The harness runs on the server it measures | Simple to run. Reports warn that its startup times have no network delay |
+| Hetzner servers come from the Server Auction | They are hourly with no setup fee. New standard servers cost at least EUR 49 to set up |
+| OVHcloud servers are Public Cloud Metal Instances | They are whole servers billed by the hour. The classic dedicated range is monthly |
+| A rented server counts as deleted only when the provider stops listing it | A powered-off or half-deleted server can keep billing |
+| Euro prices count as 1.3 dollars for spending caps | Deliberately high, so a cap is never passed because of the exchange rate |
+| The conflict-of-interest note was removed from the bare-metal reports | The owner asked. The one-line disclosure in the main README and hosted report stays, as the spec requires |

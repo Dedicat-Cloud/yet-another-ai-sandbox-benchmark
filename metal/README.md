@@ -4,8 +4,6 @@ Runs the same startup, pause and agent-task tests as the hosted benchmark, but i
 
 > **UNVERIFIED.** This has not booted a real microVM yet, because the machine it was built on has no KVM. The VM handling was tested against a stand-in that speaks Firecracker's documented API, and the guest's boot script and agent were tested on real disks. Expect to fix something on the first real run.
 
-**Conflict of interest:** the author founded DEDICAT, which sells dedicated servers. Reports show every input so you can check them.
-
 ## Compare prices without running anything
 
 ```bash
@@ -41,6 +39,37 @@ When you are done:
 sudo pnpm metal reap
 sudo pnpm metal teardown
 ```
+
+## Rent a server by the hour
+
+If you have no server, the script can rent one, check it, and delete it again.
+
+| Provider | What it rents | Billing | Keys |
+|---|---|---|---|
+| `latitude` | Latitude.sh on-demand servers | hourly, no setup fee | `LATITUDESH_BEARER`, `LATITUDESH_PROJECT` |
+| `ovh` | OVHcloud Metal Instances | hourly, from $0.545 on 2026-12-25 | `OVH_APPLICATION_KEY`, `OVH_APPLICATION_SECRET`, `OVH_CONSUMER_KEY`, `OVH_PROJECT_ID`; `OVH_ENDPOINT` if not `ovh-eu` |
+| `hetzner` | Hetzner Server Auction | hourly, rounded up, no setup fee | `HETZNER_ROBOT_USER`, `HETZNER_ROBOT_PASSWORD` |
+| `dedicat` | nothing yet | stub; no public API | |
+
+```bash
+pnpm metal hosts
+pnpm metal offers --on latitude,ovh,hetzner
+pnpm metal check --on latitude,ovh,hetzner --dry-run
+pnpm metal check --on latitude,ovh,hetzner --live --budget 10
+```
+
+For each provider, `check` rents the cheapest server with at least 32 GB, waits for it, confirms KVM works, copies this repo over, sets up Firecracker, runs the conformance test, **deletes the server, and asks the provider whether it is really gone**. Add `--bench` to run the fast benchmark there too and copy the results back.
+
+> **This spends real money, and only deleting a server stops the charge.** Shutting it down does not. Keep the command running until it says the server is gone.
+
+- The full cost of `--max-hours` (2 by default) is reserved against `--budget` before each order. Servers with a setup fee are skipped unless you add `--allow-setup-fee`.
+- The server is deleted if a check fails, if time runs out, or if you press Ctrl-C.
+- If this computer crashes or loses power, **nothing deletes the server until you run `pnpm metal hosts-reap`**.
+- A Hetzner order cannot be cancelled by API until the server is delivered. If that takes longer than the limit, the command says so and you need `hosts-reap` later.
+- Provider keys stay on your computer. The rented server gets a one-time SSH key and the committed files of this repo.
+- You need `ssh` and `git`. Costs shown exclude VAT.
+
+UNVERIFIED: these clients follow each provider's docs and were tested against mock APIs. No server has been rented yet.
 
 ## How the cost works
 

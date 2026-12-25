@@ -61,8 +61,8 @@ function prop(e: unknown, keys: string[]): unknown {
 
 /** Reads the HTTP status and code that SDK errors carry under various names. */
 export function errorFacts(e: unknown): { httpStatus: number | null; code: string | null } {
-  let s = prop(e, ['status', 'statusCode', 'httpStatus']);
-  if (typeof s !== 'number') s = prop(prop(e, ['response']), ['status', 'statusCode']);
+  // Our own errors have a `status` too, but it is a word. Take the first value that is a number.
+  const s = [...['httpStatus', 'status', 'statusCode'].map((k) => prop(e, [k])), prop(prop(e, ['response']), ['status', 'statusCode'])].find((v) => typeof v === 'number');
   const c = prop(e, ['code', 'providerCode', 'errorCode']);
   return { httpStatus: typeof s === 'number' ? s : null, code: typeof c === 'string' ? c : null };
 }

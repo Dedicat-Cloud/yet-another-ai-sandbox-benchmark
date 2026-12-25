@@ -2,26 +2,31 @@
 /** Runs the benchmark on Firecracker microVMs on this machine, then compares cost with hosted providers. */
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { Budget } from '../core/budget.ts';
 import { conform } from '../core/conform.ts';
 import { latestPriceBook, type PriceBook } from '../core/cost.ts';
 import { FAST_MINUTES } from '../core/fast.ts';
+import { classify } from '../core/errors.ts';
 import { Ledger } from '../core/ledger.ts';
 import { lock } from '../core/lock.ts';
 import { reap } from '../core/reaper.ts';
 import { loadRecords } from '../core/records.ts';
 import { Redactor } from '../core/redact.ts';
 import { ledgerPath, rawPath, readManifest, run, runDir, spendPath } from '../core/runner.ts';
-import { isRunId, type SandboxProvider, type Size } from '../core/types.ts';
+import { isRunId, resourcePrefix, type SandboxProvider, type Size } from '../core/types.ts';
 import { capacity, FirecrackerProvider, hostFacts, type HostFacts } from '../providers/firecracker/index.ts';
 import { ADAPTER_IDS, loadProvider } from '../providers/registry.ts';
 import { SUITES } from '../suites/index.ts';
 import { metalConfig } from './config.ts';
+import { checkHost, choose, EUR_USD_CAP, toUsd, type CheckReport, type Want } from './hosts/check.ts';
+import { HOSTS } from './hosts/index.ts';
+import { Ssh } from './hosts/remote.ts';
+import type { HostProvider } from './hosts/types.ts';
 import { hourly, serverHourly, serverPrice, type Server } from './cost.ts';
-import { buildMetal, DISCLOSURE, hourlyMarkdown, metalMarkdown, type ServerFile } from './report.ts';
+import { buildMetal, hourlyMarkdown, metalMarkdown, type ServerFile } from './report.ts';
 
 const HERE = import.meta.dirname;
 const ROOT = resolve(HERE, '..');
@@ -39,6 +44,13 @@ const HELP = `Self-hosted Firecracker benchmark
   metal reap                           delete leftover microVMs
   metal teardown                       remove the NAT rules that setup added
 
+Rented servers: latitude, ovh, hetzner, dedicat (stub, no public API yet)
+  metal hosts                          list them, how they bill, and missing keys
+  metal offers --on latitude           hourly servers in stock; orders nothing
+  metal check --on latitude,ovh,hetzner --live --budget 10
+                                       rent one server each by the hour, check it, delete it
+  metal hosts-reap                     delete rented servers left over from a crash
+
 Options
   --server-monthly <usd>   what this server costs a month
   --ops-monthly <usd>      your cost to run it, 0 by default
@@ -48,6 +60,13 @@ Options
   --max-density <n>        most microVMs at once
   --cpu-overcommit <n>     vCPUs sold per thread: 4 for "run", which searches for the best level; 1 for "cost"
   --no-network             no network in the guests; skips the outbound check
+  --on <a,b>               which server providers
+  --live, --budget <usd>   allow real orders, and the most this command may spend
+  --bench                  with "check": also run the fast benchmark and copy the results back
+  --dry-run                with "check": order nothing. Hetzner validates a test order; the others show the pick
+  --max-hours <n>          with "check": delete the server after this long whatever happens; default 2
+  --min-mem <GiB>, --max-hourly <usd>, --plan <id>, --location <id>, --allow-setup-fee   what to rent
+  --eur-usd <rate>         for reports; caps always assume ${EUR_USD_CAP}
   --hosted <id,id>         hosted run IDs to compare with, from --hosted-results (default: results)
   --firecracker <version>  default ${VERSION}
   --kernel <file>          use your own guest kernel
@@ -59,7 +78,7 @@ const { values: opt, positionals } = parseArgs({
   options: {
     'server-monthly': { type: 'string' }, 'ops-monthly': { type: 'string' }, 'server-mem': { type: 'string' }, 'server-threads': { type: 'string' }, fast: { type: 'boolean' }, 'max-minutes': { type: 'string' },
     'max-density': { type: 'string' }, 'cpu-overcommit': { type: 'string' }, 'no-network': { type: 'boolean' }, hosted: { type: 'string' }, 'hosted-results': { type: 'string' }, firecracker: { type: 'string' },
-    kernel: { type: 'string' }, state: { type: 'string' }, results: { type: 'string' }, help: { type: 'boolean', short: 'h' },
+    kernel: { type: 'string' }, state: { type: 'string' }, results: { type: 'string' }, on: { type: 'string' }, live: { type: 'boolean' }, budget: { type: 'string' }, bench: { type: 'boolean' }, 'dry-run': { type: 'boolean' }, 'max-hours': { type: 'string' }, 'min-mem': { type: 'string' }, 'max-hourly': { type: 'string' }, plan: { type: 'string' }, location: { type: 'string' }, 'allow-setup-fee': { type: 'boolean' }, 'eur-usd': { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
 });
 
@@ -166,15 +185,9 @@ async function execute(runId: string, s: ServerFile, cfg = metalConfig({ size: S
     mkdirSync(runDir(resultsDir, runId), { recursive: true });
     writeFileSync(join(runDir(resultsDir, runId), 'server.json'), JSON.stringify(s, null, 2) + '\n');
     const book: PriceBook = { file: 'your-server', checked: new Date().toISOString().slice(0, 10), currency: 'USD', providers: { firecracker: serverPrice(s.server, p.resolveSize(SIZE), s.capacity) } };
-    let harness = 'unknown';
-    try {
-      harness = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-    } catch {
-      // Not a Git checkout.
-    }
     const r = await run({
       runId, resultsDir, cacheDir: join(ROOT, '.cache'), cfg, budget: cfg.budget, providers: new Map<string, SandboxProvider>([['firecracker', p]]), suites: SUITES, classOf: () => 'other', prices: book,
-      redactor: Redactor.fromEnv(process.env), simulated: false, mode, maxMinutes: num('max-minutes') ?? (mode === 'fast' ? FAST_MINUTES : null), harness, controllerRegion: 'same machine', log: say, signal: abort.signal,
+      redactor: Redactor.fromEnv(process.env), simulated: false, mode, maxMinutes: num('max-minutes') ?? (mode === 'fast' ? FAST_MINUTES : null), harness: harness(), controllerRegion: 'same machine', log: say, signal: abort.signal,
     });
     say(`${r.completed} attempts finished${r.skippedAsDone ? `, ${r.skippedAsDone} already done` : ''}.`);
     if (r.stopped) say(`Stopped early: ${r.stopped}. Continue with: pnpm metal resume ${runId}`);
@@ -188,6 +201,15 @@ async function execute(runId: string, s: ServerFile, cfg = metalConfig({ size: S
   }
 }
 
+/** A copy sent to a rented server has no Git history, so it is told its version. */
+function harness(): string {
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return process.env['YAASB_HARNESS'] ?? 'unknown';
+  }
+}
+
 const needRun = (): string => {
   const id = positionals[1] ?? '';
   if (!isRunId(id) || !existsSync(runDir(resultsDir, id))) throw new UsageError(`No run ${JSON.stringify(id)} in ${resultsDir}`);
@@ -198,14 +220,28 @@ const needRoot = (): void => {
 };
 const newId = (): string => new Date().toISOString().slice(2, 19).replace(/\D/g, '') + randomBytes(2).toString('hex');
 
+const picked = (): HostProvider[] => {
+  const ids = (opt.on ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  if (!ids.length) throw new UsageError(`Name providers with --on. Available: ${[...HOSTS.keys()].join(', ')}`);
+  return [...new Set(ids)].map((id) => {
+    const p = HOSTS.get(id);
+    if (!p) throw new UsageError(`Unknown provider ${id}. Available: ${[...HOSTS.keys()].join(', ')}`);
+    return p;
+  });
+};
+const missing = (p: HostProvider): string[] => p.envVars.filter((v) => !process.env[v]);
+const want = (): Want => ({ minMemGiB: num('min-mem') ?? 32, minThreads: 8, maxHourlyUsd: num('max-hourly') ?? 5, allowSetupFee: opt['allow-setup-fee'] ?? false, plan: opt.plan ?? null, location: opt.location ?? null });
+/** Rented servers have a ledger and spend file of their own. */
+const hostsDir = join(resultsDir, 'hosts');
+const redactor = Redactor.fromEnv(process.env, [...HOSTS.values()].flatMap((p) => p.envVars));
+
 const commands: Record<string, () => Promise<void> | void> = {
   async cost() {
     mkdirSync(stateDir, { recursive: true });
     const s = server(hostFacts(stateDir));
     const cap = Math.min(capacity(SIZE, s, num('cpu-overcommit') ?? 1), num('max-density') ?? Infinity);
     if (cap < 1) throw new UsageError('That server is too small for one 2 vCPU / 4 GiB sandbox');
-    say(DISCLOSURE.replaceAll('**', ''));
-    say('\nList prices only. Nothing was measured, and hosted plan fees and data transfer are left out.\n');
+    say('List prices only. Nothing was measured, and hosted plan fees and data transfer are left out.\n');
     say(hourlyMarkdown(hourly(prices(), await hostedSizes(), s, cap), s, cap));
   },
   doctor() {
@@ -284,6 +320,110 @@ const commands: Record<string, () => Promise<void> | void> = {
     writeFileSync(`${base}.md`, metalMarkdown(r));
     say(`${base}.json\n${base}.md`);
   },
+  hosts() {
+    for (const p of HOSTS.values()) {
+      const m = missing(p);
+      say(`${p.id.padEnd(9)} ${p.name}: ${p.stub ? 'STUB, no public API yet' : m.length ? `missing ${m.join(', ')}` : 'keys set'}`);
+      if (!p.stub) say(`          ${p.billing}`);
+    }
+  },
+  async offers() {
+    for (const p of picked()) {
+      if (p.stub) {
+        say(`${p.id}: no public API yet`);
+        continue;
+      }
+      if (missing(p).length) throw new UsageError(`${p.id} needs ${missing(p).join(', ')} in the environment`);
+      const all = (await p.offers()).sort((a, b) => toUsd(a, a.hourly) - toUsd(b, b.hourly));
+      const best = choose(all, want());
+      say(`${p.name}: ${all.length} hourly offers`);
+      for (const o of all.slice(0, 40)) say(`${o === best ? '->' : '  '} ${o.plan}\t${o.location}\t${o.cpu}\t${o.threads ?? '?'} threads\t${o.memGiB} GiB\t${o.currency} ${o.hourly}/h\tsetup ${o.setupFee}\t(${o.priceSource})`);
+      say(best ? '-> is what "metal check" would rent' : 'Nothing here fits. Try --min-mem or --max-hourly');
+    }
+  },
+  async check() {
+    const ps = picked();
+    const dry = opt['dry-run'] ?? false;
+    if (!dry && !opt.live) throw new UsageError('This rents real servers. Add --live and --budget <usd>, or use --dry-run');
+    const usd = num('budget');
+    if (!dry && usd === null) throw new UsageError('--live needs --budget <usd>');
+    for (const p of ps) if (!p.stub && missing(p).length) throw new UsageError(`${p.id} needs ${missing(p).join(', ')} in the environment`);
+    const maxHours = num('max-hours') ?? 2;
+    if (maxHours <= 0 || maxHours > 24) throw new UsageError('--max-hours must be above 0 and at most 24');
+    for (const c of ['ssh', 'ssh-keygen', 'git', 'tar']) if (!has(c)) throw new UsageError(`${c} is missing on this machine`);
+    const unlock = lock(hostsDir);
+    const abort = new AbortController();
+    const stop = (): void => {
+      say('\nStopping. Deleting rented servers first; please wait.');
+      abort.abort();
+    };
+    process.on('SIGINT', stop);
+    process.on('SIGTERM', stop);
+    const log = (m: string): void => say(redactor.text(m));
+    try {
+      const runId = newId();
+      const ledger = new Ledger(ledgerPath(hostsDir));
+      const budget = new Budget(spendPath(hostsDir), { runUsd: usd ?? 0, providerUsd: usd ?? 0, dayUsd: 1e9 }, runId, false);
+      const reports = await Promise.all(ps.map(async (p): Promise<CheckReport> => {
+        const name = `${resourcePrefix(runId)}${p.id}`;
+        const dir = join(hostsDir, runId, p.id);
+        mkdirSync(dir, { recursive: true, mode: 0o700 });
+        execFileSync('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-C', name, '-f', join(dir, 'key')]);
+        const publicKey = readFileSync(join(dir, 'key.pub'), 'utf8').trim();
+        try {
+          if (dry) {
+            const blank = { provider: p.id, result: 'skipped' as const, offer: null, server_id: null, ready_minutes: null, steps: [], deleted: null, billed_hours_estimate: null, cost_estimate: null };
+            const offer = p.stub ? null : choose(await p.offers(), want());
+            if (!offer) return { ...blank, reason: p.stub ? p.billing : 'nothing in stock fits' };
+            let reason = `would rent ${offer.cpu}, ${offer.memGiB} GiB in ${offer.location} at ${offer.currency} ${offer.hourly} an hour`;
+            if (p.dryRun) {
+              try {
+                reason += `. ${await p.dryRun({ name, offer, publicKey })}`;
+              } finally {
+                await p.deleteKey(name).catch((e: unknown) => log(`${p.id}: could not delete the SSH key ${name}: ${classify(e).error.message}`));
+              }
+            }
+            return { ...blank, offer, reason };
+          }
+          return await checkHost(p, {
+            runId, name, publicKey, ledger, budget, want: want(), maxHours, signal: abort.signal, log, resultsDir: dir, harness: harness(),
+            bench: opt.bench ? { eurUsd: num('eur-usd') ?? EUR_USD_CAP } : null, remote: new Ssh({ dir, root: ROOT, signal: abort.signal, redact: (s) => redactor.text(s) }),
+          });
+        } finally {
+          // The key opened one server that no longer exists.
+          for (const f of ['key', 'key.pub']) rmSync(join(dir, f), { force: true });
+        }
+      }));
+      const out = join(hostsDir, runId, 'check.json');
+      writeFileSync(out, redactor.text(JSON.stringify(reports, null, 2)) + '\n');
+      say();
+      for (const r of reports) {
+        log(`${r.provider.padEnd(9)} ${r.result}${r.reason ? `: ${r.reason}` : ''}`);
+        if (r.cost_estimate) log(`          ready in ${r.ready_minutes?.toFixed(1) ?? '?'} min, server ${r.deleted ? 'deleted' : 'NOT CONFIRMED DELETED'}, about ${r.cost_estimate.currency} ${r.cost_estimate.amount.toFixed(2)} before VAT`);
+      }
+      say(`Details: ${out}`);
+      if (reports.some((r) => r.deleted === false)) process.exitCode = 2;
+      else if (reports.some((r) => r.result === 'failed')) process.exitCode = 1;
+    } finally {
+      process.off('SIGINT', stop);
+      process.off('SIGTERM', stop);
+      unlock();
+    }
+  },
+  async 'hosts-reap'() {
+    const unlock = lock(hostsDir);
+    try {
+      const ready = new Map([...HOSTS].filter(([, p]) => !p.stub && !missing(p).length));
+      const r = await reap(new Ledger(ledgerPath(hostsDir)), ready, { dryRun: opt['dry-run'] ?? false, log: (m) => say(redactor.text(m)) });
+      for (const x of r.found) say(`${opt['dry-run'] ? 'would delete' : 'found'} ${x.provider} server ${x.id} (${x.name})`);
+      for (const x of r.unchecked) say(`NOT CHECKED: ${x.provider}: its keys are not set`);
+      for (const e of r.errors) say(`ERROR: ${e.provider}: ${redactor.text(e.message)}`);
+      say(`${r.found.length} found, ${r.destroyed.length} deleted.`);
+      if (r.errors.length || r.unchecked.length) process.exitCode = 2;
+    } finally {
+      unlock();
+    }
+  },
   async reap() {
     const unlock = lock(resultsDir);
     try {
@@ -309,7 +449,7 @@ else if (!command) {
   try {
     await command();
   } catch (e) {
-    process.stderr.write(`${e instanceof Error ? e.message : String(e)}\n`);
+    process.stderr.write(redactor.text(e instanceof Error ? e.message : String(e)) + '\n');
     process.exitCode = 1;
   }
 }

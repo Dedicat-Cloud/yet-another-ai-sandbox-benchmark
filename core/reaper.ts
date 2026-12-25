@@ -12,6 +12,9 @@ export interface ReapResult {
   unverifiable: { provider: string; name: string }[];
 }
 
+/** The part of a provider that cleanup needs. Server providers have it too. */
+export type Reapable = Pick<SandboxProvider, 'destroy' | 'deleteSnapshot' | 'listOwned' | 'unlistable'>;
+
 /** A create that never returned may still appear later. Keep checking for it this long. */
 const INTENT_GRACE_MS = 15 * 60_000;
 
@@ -19,7 +22,7 @@ const INTENT_GRACE_MS = 15 * 60_000;
  * Deletes leftovers of our own runs and nothing else. A resource must pass three tests: its run ID is in
  * our ledger, the adapter returned it for that run, and its name has that run's prefix.
  */
-export async function reap(ledger: Ledger, providers: ReadonlyMap<string, SandboxProvider>, opts: { dryRun: boolean; runId?: string; log: (m: string) => void }): Promise<ReapResult> {
+export async function reap(ledger: Ledger, providers: ReadonlyMap<string, Reapable>, opts: { dryRun: boolean; runId?: string; log: (m: string) => void }): Promise<ReapResult> {
   const out: ReapResult = { found: [], destroyed: [], errors: [], unchecked: [], unverifiable: [] };
   const targets = new Map<string, { provider: string; runId: string }>();
   for (const e of ledger.open(opts.runId)) targets.set(`${e.provider}/${e.runId}`, { provider: e.provider, runId: e.runId });

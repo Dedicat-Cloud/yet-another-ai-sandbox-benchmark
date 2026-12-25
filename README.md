@@ -80,7 +80,7 @@ A separate script runs the same tests in Firecracker microVMs on bare metal and 
 pnpm metal cost --server-monthly 250 --server-mem 256 --server-threads 64
 ```
 
-See [metal/README.md](metal/README.md).
+It can also rent a server by the hour from Latitude.sh, OVHcloud or Hetzner, check it, and delete it again. See [metal/README.md](metal/README.md).
 
 ## Commands
 

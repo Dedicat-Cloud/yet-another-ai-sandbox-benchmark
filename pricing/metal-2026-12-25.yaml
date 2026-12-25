@@ -1,0 +1,8 @@
+# List prices for bare-metal servers, used when a provider's API does not return a price. Excluding VAT.
+checked: "2026-12-25"
+ovh:
+  currency: USD
+  hourly: { bm-s1: 0.545, bm-m1: 0.927, bm-l1: 1.58 }
+  sources:
+    - https://www.ovhcloud.com/en/public-cloud/prices/
+    - https://www.ovhcloud.com/en/public-cloud/metal-instances/

@@ -196,6 +196,18 @@ export class FirecrackerProvider implements SandboxProvider {
     });
   }
 
+  private apiUp(name: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      const s = connect(join(this.dir(name), 'fc.sock'));
+      const done = (v: boolean): void => {
+        s.destroy();
+        resolve(v);
+      };
+      s.once('connect', () => done(true));
+      s.once('error', () => done(false));
+    });
+  }
+
   /** Opens a vsock connection to the agent through Firecracker's unix socket. */
   private dial(name: string): Promise<Socket> {
     return new Promise((resolve, reject) => {
@@ -338,7 +350,8 @@ export class FirecrackerProvider implements SandboxProvider {
   private async load(m: Meta, state: string, mem: string, tap: number | null): Promise<void> {
     const p = this.start(m, []);
     const t0 = now();
-    while (!existsSync(join(this.dir(m.name), 'fc.sock'))) {
+    // The socket file appears a moment before it accepts connections, so connect rather than look for it.
+    while (!(await this.apiUp(m.name))) {
       const d = p.died();
       if (d) throw new ProviderError(`Firecracker ended: ${d}`);
       if (now() - t0 > 10_000) throw new TimeoutError('Firecracker did not open its API socket');
