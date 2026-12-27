@@ -132,7 +132,7 @@ export const pauseResume: Suite = {
         throw new ProviderError('Memory is documented to survive a pause, but the process was restarted or its memory changed');
       }
     } finally {
-      // Postgres hides its environment, so the simulator cannot find and end it. Stop it by hand.
+      // As root, Postgres runs under su and loses the marker the simulator ends processes by. Stop it by hand.
       if (pg) await pg('sh ops/pg.sh stop').catch(() => undefined);
     }
   },

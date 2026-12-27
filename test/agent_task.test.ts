@@ -66,14 +66,15 @@ describe.runIf(process.platform === 'linux' && has('ls /usr/lib/postgresql/*/bin
     expect(r?.timings_ms['pg_first_query_ms']).toBeGreaterThan(0);
   }, 180_000);
 
-  // Postgres hides its environment, so the simulator ends the client but not the server.
-  it('shows a lost connection when the client was restarted, and times a new one', async () => {
+  // The simulator ends the server too, except as root, where Postgres runs under su and loses the simulator's marker.
+  it('shows a lost connection when the client was restarted, and times a new one only if the server is up', async () => {
     const b = bench({ faults: { restartOnResume: true } });
     await b.run(pgPause);
     const r = only(b);
-    expect(r?.verification).toMatchObject({ pg_client_alive: false, pg_connection_kept: false, pg_server_answers: true });
+    expect(r?.verification).toMatchObject({ pg_client_alive: false, pg_connection_kept: false });
     expect(r?.timings_ms['pg_first_query_ms']).toBeNull();
-    expect(r?.timings_ms['pg_reconnect_ms']).toBeGreaterThan(0);
+    if (r?.verification['pg_server_answers']) expect(r.timings_ms['pg_reconnect_ms']).toBeGreaterThan(0);
+    else expect(r?.timings_ms['pg_reconnect_ms']).toBeNull();
   }, 180_000);
 });
 
