@@ -87,8 +87,7 @@ export class Session {
     return { value: result.value, net };
   }
 
-  private setState(next: UsageSegment['state'] | null): void {
-    const t = now();
+  private setState(next: UsageSegment['state'] | null, t = now()): void {
     if (this.segStart !== null) this.segments.push({ state: this.segState, ms: t - this.segStart });
     this.segStart = next === null ? null : t;
     if (next) this.segState = next;
@@ -178,6 +177,11 @@ export class Session {
     if (r.exitCode !== 0) throw new ProviderError(`The probe did not run: ${r.stderr.slice(0, 300)}`);
     this.probe = dest;
     this.measured = JSON.parse(r.stdout) as Record<string, unknown>;
+    // Few providers say where a sandbox runs. The nearest Cloudflare site is a hint. Its reply also holds an IP address, which stays there.
+    if (this.provider.id !== 'fake') {
+      const t = await this.exec("curl -s -m 5 https://www.cloudflare.com/cdn-cgi/trace | grep -E '^(colo|loc)='", 20_000).catch(() => null);
+      for (const [k, name] of [['colo', 'net_colo'], ['loc', 'net_country']] as const) this.measured[name] = t?.stdout.match(new RegExp(`^${k}=(\\w{2,4})$`, 'm'))?.[1] ?? null;
+    }
   }
 
   get probePath(): string {
@@ -272,9 +276,11 @@ export class Session {
         log(`${p.id}: could not delete snapshot ${s.id}: ${e instanceof Error ? e.message : String(e)}`);
       }
     }
+    let ended = now();
     if (this.handle) {
       const t0 = now();
       for (let i = 0; ; i++) {
+        ended = now();
         try {
           await withTimeout(p.destroy(this.handle), 60_000, 'destroy');
           this.destroyed = true;
@@ -290,7 +296,8 @@ export class Session {
         }
       }
     }
-    this.setState(null);
+    // Billed until the delete that worked was sent. Modal takes 33 s to confirm one, and does not charge for it.
+    this.setState(null, this.destroyed ? ended : now());
     // An undestroyed sandbox keeps billing, so its full reservation stays.
     if (this.reservation) budget.settle(this.reservation, this.destroyed ? (this.cost()?.usd ?? null) : null);
   }

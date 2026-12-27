@@ -18,4 +18,6 @@ Read 2026-12-25 for clauses on benchmarking, performance testing, competitive us
 | Boat | Terms not read | Terms not found on the pages read | |
 | InstaBox | Terms not read | Terms not found on the pages read | |
 | Freestyle | Terms not read | Only a privacy policy link was found | |
+| ComputeSDK | None found | Read 2026-12-27. No clause limits customers from benchmarking. Its "Permission to Benchmark" covers providers it connects, not its customers, so each provider's own terms may still apply | [Terms](https://www.computesdk.com/terms), updated 2026-12-22 |
+| Groundbox | Terms not read | Reached only through ComputeSDK, and not on the owner's cleared list | |
 | All Priority 2 providers | Terms not read | Not read | |

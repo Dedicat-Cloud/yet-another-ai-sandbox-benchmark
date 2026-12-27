@@ -47,6 +47,9 @@ export interface SandboxHandle {
   workdir: string;
   /** The size the provider says we got, after rounding to what it sells. */
   documentedSize: Size;
+  /** The image and region the provider says it used, if it says. */
+  image?: string | null;
+  region?: string | null;
   /** Adapter-private SDK object. */
   raw: unknown;
 }

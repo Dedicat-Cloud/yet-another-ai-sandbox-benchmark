@@ -31,7 +31,7 @@ import (
 	"time"
 )
 
-const version = "1"
+const version = "2"
 
 func main() {
 	if len(os.Args) < 2 {
@@ -115,7 +115,51 @@ func info() map[string]any {
 	if syscall.Statfs(wd, &st) == nil {
 		m["disk_total_bytes"] = st.Blocks * uint64(st.Bsize)
 	}
+	hardware(m, wd)
 	return m
+}
+
+// hardware adds what the guest shows of the machine under it. Many hosts mask the CPU name, so the
+// family, model and stepping numbers are kept too. Guests are not shown the memory type or the real drive.
+func hardware(m map[string]any, wd string) {
+	for k, f := range map[string]string{"cpu_vendor": "vendor_id", "cpu_family": "cpu family", "cpu_model_id": "model", "cpu_stepping": "stepping", "cpu_mhz": "cpu MHz", "cpu_cache": "cache size"} {
+		m[k] = field("/proc/cpuinfo", f)
+	}
+	// These tell CPU generations apart when the name is masked.
+	features := []string{}
+	if s := field("/proc/cpuinfo", "flags"); s != nil {
+		for _, f := range strings.Fields(*s) {
+			switch f {
+			case "avx2", "avx512f", "avx512_bf16", "avx512_vp2intersect", "avx_vnni", "amx_tile", "sha_ni":
+				features = append(features, f)
+			}
+		}
+	}
+	m["cpu_features"] = features
+	m["swap_total"] = field("/proc/meminfo", "SwapTotal")
+	m["machine_vendor"], m["machine_product"] = read("/sys/class/dmi/id/sys_vendor"), read("/sys/class/dmi/id/product_name")
+	m["disk_fs"] = nil
+	if s := read("/proc/self/mounts"); s != nil {
+		best := ""
+		for _, l := range strings.Split(*s, "\n") {
+			f := strings.Fields(l)
+			// A later mount on the same path hides the earlier one.
+			if len(f) > 2 && len(f[1]) >= len(best) && (f[1] == "/" || wd == f[1] || strings.HasPrefix(wd, f[1]+"/")) {
+				best, m["disk_fs"] = f[1], f[2]
+			}
+		}
+	}
+	disks := []map[string]any{}
+	dirs, _ := filepath.Glob("/sys/block/*")
+	for _, d := range dirs {
+		n := filepath.Base(d)
+		if strings.HasPrefix(n, "loop") || strings.HasPrefix(n, "ram") || strings.HasPrefix(n, "zram") {
+			continue
+		}
+		// size is in 512-byte sectors. rotational is often a virtual disk's default, not the real drive.
+		disks = append(disks, map[string]any{"name": n, "sectors": read(d + "/size"), "model": read(d + "/device/model"), "rotational": read(d + "/queue/rotational")})
+	}
+	m["block_devices"] = disks
 }
 
 // cpuUsedMs is CPU time used by this cgroup, or by the whole guest when there is no cgroup.

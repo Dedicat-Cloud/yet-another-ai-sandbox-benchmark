@@ -50,6 +50,14 @@ describe('report', () => {
     await rows(dir, [{ status: 'unsupported', usage: null, cost_usd: { estimated: null, basis: null, billed: null, price_file: null } }]);
     expect(build(dir).cases[0]).toMatchObject({ success_rate: null, success_ci95: null, cost_per_success_usd: null, below_reliability_threshold: false });
   });
+  it('lists each kind of machine a provider gave us', async () => {
+    const dir = tmp();
+    const on = (cpu_model: string) => ({ size: { requested: null, documented: null, measured: { cpu_model, cpu_vendor: 'AuthenticAMD', cpu_family: '25', visible_cpus: 2, mem_total_kib: 4 * 2 ** 20, disk_fs: 'ext4' } } });
+    await rows(dir, [on('AMD'), on('AMD'), on('Intel | x')]);
+    const r = build(dir);
+    expect(r.machines.map((m) => [m.cpu, m.attempts])).toEqual([['AMD', 2], ['Intel  x', 1]]);
+    expect(toMarkdown(r)).toContain('| fake | AMD | AuthenticAMD 25 | 2 | 4 GiB |  | ext4 |  |  |  |  | 2 |');
+  });
   it('keeps voided records but does not count them', async () => {
     const dir = tmp();
     await rows(dir, [{}, { status: 'failed', void: 'controller saturated' }]);

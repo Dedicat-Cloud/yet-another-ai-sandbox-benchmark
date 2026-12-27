@@ -806,3 +806,180 @@ providers:
       see: "docs/TERMS_REVIEW.md"
     sources: []
     notes: []
+  # The same providers bought through ComputeSDK. Kept apart from the direct ones: requests pass through another layer.
+  - id: "computesdk-archil"
+    name: "Archil via ComputeSDK"
+    priority: 2
+    classes: ["other"]
+    class_reason: "Same as the direct entry"
+    adapter: "computesdk-archil"
+    adapter_status: "VERIFIED 2026-12-27"
+    sdk: "computesdk@4.2.1"
+    env_vars: ["COMPUTE_API_KEY"]
+    terms:
+      flag: "see_direct_entry"
+      cleared: true
+      cleared_note: "The owner cleared the direct entry on 2026-12-25."
+      see: "docs/TERMS_REVIEW.md"
+    sources: ["https://docs.computesdk.com/platform/api-reference.md", "https://platform.computesdk.com/api/v1/sandboxes/pricing"]
+    notes: []
+  - id: "computesdk-beam"
+    name: "Beam via ComputeSDK"
+    priority: 2
+    classes: ["fast_start"]
+    class_reason: "Same as the direct entry"
+    adapter: "computesdk-beam"
+    adapter_status: "VERIFIED 2026-12-27"
+    sdk: "computesdk@4.2.1"
+    env_vars: ["COMPUTE_API_KEY"]
+    terms:
+      flag: "see_direct_entry"
+      cleared: true
+      cleared_note: "The owner cleared the direct entry on 2026-12-25."
+      see: "docs/TERMS_REVIEW.md"
+    sources: ["https://docs.computesdk.com/platform/api-reference.md", "https://platform.computesdk.com/api/v1/sandboxes/pricing"]
+    notes: []
+  - id: "computesdk-boat"
+    name: "Boat via ComputeSDK"
+    priority: 2
+    classes: ["persistent_computer"]
+    class_reason: "Same as the direct entry"
+    adapter: "computesdk-boat"
+    adapter_status: "VERIFIED 2026-12-27"
+    sdk: "computesdk@4.2.1"
+    env_vars: ["COMPUTE_API_KEY"]
+    terms:
+      flag: "see_direct_entry"
+      cleared: true
+      cleared_note: "The owner cleared the direct entry on 2026-12-25."
+      see: "docs/TERMS_REVIEW.md"
+    sources: ["https://docs.computesdk.com/platform/api-reference.md", "https://platform.computesdk.com/api/v1/sandboxes/pricing"]
+    notes: []
+  - id: "computesdk-daytona"
+    name: "Daytona via ComputeSDK"
+    priority: 2
+    classes: ["fast_start"]
+    class_reason: "Same as the direct entry"
+    adapter: "computesdk-daytona"
+    adapter_status: "VERIFIED 2026-12-27"
+    sdk: "computesdk@4.2.1"
+    env_vars: ["COMPUTE_API_KEY"]
+    terms:
+      flag: "see_direct_entry"
+      cleared: true
+      cleared_note: "The owner cleared the direct entry on 2026-12-25."
+      see: "docs/TERMS_REVIEW.md"
+    sources: ["https://docs.computesdk.com/platform/api-reference.md", "https://platform.computesdk.com/api/v1/sandboxes/pricing"]
+    notes: []
+  - id: "computesdk-e2b"
+    name: "E2B via ComputeSDK"
+    priority: 2
+    classes: ["fast_start"]
+    class_reason: "Same as the direct entry"
+    adapter: "computesdk-e2b"
+    adapter_status: "VERIFIED 2026-12-27"
+    sdk: "computesdk@4.2.1"
+    env_vars: ["COMPUTE_API_KEY"]
+    terms:
+      flag: "see_direct_entry"
+      cleared: true
+      cleared_note: "The owner cleared the direct entry on 2026-12-25."
+      see: "docs/TERMS_REVIEW.md"
+    sources: ["https://docs.computesdk.com/platform/api-reference.md", "https://platform.computesdk.com/api/v1/sandboxes/pricing"]
+    notes: []
+  - id: "computesdk-freestyle"
+    name: "Freestyle via ComputeSDK"
+    priority: 2
+    classes: ["persistent_computer"]
+    class_reason: "Same as the direct entry"
+    adapter: "computesdk-freestyle"
+    adapter_status: "VERIFIED 2026-12-27"
+    sdk: "computesdk@4.2.1"
+    env_vars: ["COMPUTE_API_KEY"]
+    terms:
+      flag: "see_direct_entry"
+      cleared: true
+      cleared_note: "The owner cleared the direct entry on 2026-12-25."
+      see: "docs/TERMS_REVIEW.md"
+    sources: ["https://docs.computesdk.com/platform/api-reference.md", "https://platform.computesdk.com/api/v1/sandboxes/pricing"]
+    notes: []
+  - id: "computesdk-groundbox"
+    name: "Groundbox via ComputeSDK"
+    priority: 2
+    classes: ["other"]
+    class_reason: "Not researched"
+    adapter: "computesdk-groundbox"
+    adapter_status: "VERIFIED 2026-12-27"
+    sdk: "computesdk@4.2.1"
+    env_vars: ["COMPUTE_API_KEY"]
+    terms:
+      flag: "terms_not_read"
+      cleared: false
+      cleared_note: "Not on the list the owner cleared on 2026-12-25."
+      see: "docs/TERMS_REVIEW.md"
+    sources: ["https://docs.computesdk.com/platform/api-reference.md", "https://platform.computesdk.com/api/v1/sandboxes/pricing"]
+    notes: []
+  - id: "computesdk-microsandbox"
+    name: "Microsandbox via ComputeSDK"
+    priority: 2
+    classes: ["other"]
+    class_reason: "Same as the direct entry"
+    adapter: "computesdk-microsandbox"
+    adapter_status: "VERIFIED 2026-12-27"
+    sdk: "computesdk@4.2.1"
+    env_vars: ["COMPUTE_API_KEY"]
+    terms:
+      flag: "see_direct_entry"
+      cleared: true
+      cleared_note: "The owner cleared the direct entry on 2026-12-25."
+      see: "docs/TERMS_REVIEW.md"
+    sources: ["https://docs.computesdk.com/platform/api-reference.md", "https://platform.computesdk.com/api/v1/sandboxes/pricing"]
+    notes: []
+  - id: "computesdk-modal"
+    name: "Modal via ComputeSDK"
+    priority: 2
+    classes: ["fast_start"]
+    class_reason: "Same as the direct entry"
+    adapter: "computesdk-modal"
+    adapter_status: "VERIFIED 2026-12-27"
+    sdk: "computesdk@4.2.1"
+    env_vars: ["COMPUTE_API_KEY"]
+    terms:
+      flag: "see_direct_entry"
+      cleared: true
+      cleared_note: "The owner cleared the direct entry on 2026-12-25."
+      see: "docs/TERMS_REVIEW.md"
+    sources: ["https://docs.computesdk.com/platform/api-reference.md", "https://platform.computesdk.com/api/v1/sandboxes/pricing"]
+    notes: []
+  - id: "computesdk-superserve"
+    name: "Superserve via ComputeSDK"
+    priority: 2
+    classes: ["fast_start"]
+    class_reason: "Same as the direct entry"
+    adapter: "computesdk-superserve"
+    adapter_status: "VERIFIED 2026-12-27"
+    sdk: "computesdk@4.2.1"
+    env_vars: ["COMPUTE_API_KEY"]
+    terms:
+      flag: "see_direct_entry"
+      cleared: true
+      cleared_note: "The owner cleared the direct entry on 2026-12-25."
+      see: "docs/TERMS_REVIEW.md"
+    sources: ["https://docs.computesdk.com/platform/api-reference.md", "https://platform.computesdk.com/api/v1/sandboxes/pricing"]
+    notes: []
+  - id: "computesdk-vercel"
+    name: "Vercel via ComputeSDK"
+    priority: 2
+    classes: ["fast_start"]
+    class_reason: "Same as the direct entry"
+    adapter: "computesdk-vercel"
+    adapter_status: "VERIFIED 2026-12-27"
+    sdk: "computesdk@4.2.1"
+    env_vars: ["COMPUTE_API_KEY"]
+    terms:
+      flag: "see_direct_entry"
+      cleared: true
+      cleared_note: "The owner cleared the direct entry on 2026-12-25."
+      see: "docs/TERMS_REVIEW.md"
+    sources: ["https://docs.computesdk.com/platform/api-reference.md", "https://platform.computesdk.com/api/v1/sandboxes/pricing"]
+    notes: []

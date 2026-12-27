@@ -54,6 +54,10 @@ The simulator needs Linux. On macOS or Windows, use a Linux container or VM. Rea
    pnpm bench reap
    ```
 
+## One key for 11 providers
+
+`COMPUTE_API_KEY` from [ComputeSDK](https://www.computesdk.com) runs `computesdk-e2b`, `computesdk-modal` and nine others from its credit. Those times include its gateway, so never compare them with the direct adapters. Costs use each provider's own list price. See [providers/computesdk/PROVIDER.md](providers/computesdk/PROVIDER.md).
+
 ## Fast mode
 
 Add `--fast` to any config. Pauses of 5 minutes, 1 hour and 24 hours become one 30-second pause, samples shrink to two, providers run side by side, and no new work starts after 15 minutes. Use `--max-minutes` to change the limit. The checks are the same, but the results are too small to publish, and reports say so.

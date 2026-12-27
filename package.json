@@ -29,6 +29,7 @@
     "@vercel/sandbox": "5.4.1",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
+    "computesdk": "4.2.1",
     "e2b": "2.68.0",
     "freestyle": "0.2.26",
     "isorun": "1.0.3",

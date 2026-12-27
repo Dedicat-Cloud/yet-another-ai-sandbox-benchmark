@@ -1,5 +1,9 @@
 import { join } from 'node:path';
 import type { SandboxProvider } from '../core/types.ts';
+import type { Upstream } from './computesdk/index.ts';
+
+/** Listed here, not imported, so that ComputeSDK's own SDK still loads only when used. */
+const VIA_COMPUTESDK: readonly Upstream[] = ['archil', 'beam', 'boat', 'daytona', 'e2b', 'freestyle', 'groundbox', 'microsandbox', 'modal', 'superserve', 'vercel'];
 
 /** Adapters load their SDK only when used, so one broken SDK cannot stop the others. */
 const FACTORIES: Record<string, () => Promise<SandboxProvider>> = {
@@ -13,6 +17,7 @@ const FACTORIES: Record<string, () => Promise<SandboxProvider>> = {
   superserve: async () => new (await import('./superserve/index.ts')).SuperserveProvider(),
   freestyle: async () => new (await import('./freestyle/index.ts')).FreestyleProvider(),
   isorun: async () => new (await import('./isorun/index.ts')).IsorunProvider(),
+  ...Object.fromEntries(VIA_COMPUTESDK.map((u) => [`computesdk-${u}`, async () => new (await import('./computesdk/index.ts')).ComputeSDKProvider(u)])),
 };
 
 export const ADAPTER_IDS: readonly string[] = Object.keys(FACTORIES);
