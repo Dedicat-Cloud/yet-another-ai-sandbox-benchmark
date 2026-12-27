@@ -2,10 +2,6 @@
 
 An open benchmark for AI agent sandboxes. It answers one question: **which sandbox completes real agent work most reliably, for the least money, and how fast?** The headline metric is **cost per completed agent task**.
 
-> **Status: there are no results yet.** All ten Priority 1 adapters are written from vendor docs and SDK source, and **none has run against a live service**. Everything has been tested against a simulator only. Details: [STATUS.md](STATUS.md).
-
-**Disclosure:** the author founded DEDICAT, which sells dedicated server hosting. No provider can pay for placement. No sponsorship, credits or investment to list.
-
 ## Try it free, with no keys
 
 You need Linux, Node 22.18 or newer, [pnpm](https://pnpm.io/installation), Git and tar.
@@ -26,8 +22,6 @@ pnpm bench report <run_id>
 The simulator needs Linux. On macOS or Windows, use a Linux container or VM. Real runs have not been tried outside Linux.
 
 ## Run it for real, with one key
-
-> **This costs money.** You pay the provider. Set `--budget` to the most you are willing to spend on the run. Costs are estimated from list prices and exclude plan fees and data transfer, so your bill can differ.
 
 1. Put the provider's key in your environment. [.env.example](.env.example) lists the names.
 
@@ -59,8 +53,6 @@ The simulator needs Linux. On macOS or Windows, use a Linux container or VM. Rea
    ```bash
    pnpm bench reap
    ```
-
-The project owner has permission to benchmark these providers. If you run this yourself, check that their terms allow it: [docs/TERMS_REVIEW.md](docs/TERMS_REVIEW.md).
 
 ## Fast mode
 
@@ -117,4 +109,4 @@ To work on the code, run `pnpm check` (types, lint and tests).
 
 ## License
 
-[WTFPL version 2](LICENSE), the same as YABS. The software comes with no warranty. The prebuilt probe includes parts of Go under its [BSD license](probe/dist/GO-LICENSE).
+[WTFPL version 2](LICENSE), the same as YABS. The prebuilt probe includes parts of Go under its [BSD license](probe/dist/GO-LICENSE).
