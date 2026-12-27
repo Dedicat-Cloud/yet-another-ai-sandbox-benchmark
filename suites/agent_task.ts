@@ -12,14 +12,14 @@ const traceName = (c: CaseConfig): string => {
 };
 
 /** Installs what the image lacks. Timed on its own and never part of the task time, but its cost is counted. */
-async function setup(ctx: AttemptContext, s: Session, t: Trace): Promise<void> {
+export async function setup(ctx: AttemptContext, s: Session, requires: Trace['requires']): Promise<void> {
   const missing: string[] = [];
-  for (const r of t.requires) if ((await s.exec(r.check, 60_000)).exitCode !== 0) missing.push(r.name);
+  for (const r of requires) if ((await s.exec(r.check, 60_000)).exitCode !== 0) missing.push(r.name);
   ctx.draft.metrics['installed_by_us'] = missing;
   if (missing.length === 0) return;
   // The simulator runs on the user's own machine, so it must not install anything.
   if (ctx.simulated) throw new SkipError(`The simulator needs these on this machine: ${missing.join(', ')}`);
-  const pick = (k: 'apt' | 'dnf'): string => t.requires.filter((r) => missing.includes(r.name)).flatMap((r) => r[k]).join(' ');
+  const pick = (k: 'apt' | 'dnf'): string => requires.filter((r) => missing.includes(r.name)).flatMap((r) => r[k]).join(' ');
   const cmd = `set -e
 S=; if [ "$(id -u)" != 0 ]; then S="sudo -n"; fi
 if command -v apt-get >/dev/null; then $S apt-get update -qq; $S env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ${pick('apt')}
@@ -50,7 +50,7 @@ export const agentTask: Suite = {
     const s = await ctx.open({ ttlSeconds: Math.ceil(agentTask.seconds(ctx.case).max) });
     await s.installProbe();
     const t0 = now();
-    await setup(ctx, s, t);
+    await setup(ctx, s, t.requires);
     d.timings['setup_ms'] = now() - t0;
 
     const root = `${s.handle.workdir}/task`;

@@ -97,16 +97,16 @@ describe('fast mode', () => {
         expect(c.batches * c.per_batch).toBeLessThanOrEqual(2);
         expect(c.burst).toBeLessThanOrEqual(10);
         expect(Number(c.options['pause_s'] ?? 0)).toBeLessThanOrEqual(30);
-        expect(Number(c.options['alive_check_s'] ?? 0)).toBeLessThanOrEqual(10);
+        expect(Number(c.options['state_check_s'] ?? 0)).toBeLessThanOrEqual(10);
         expect(c.id.endsWith('_fast')).toBe(true);
       }
     }
     const pauses = fastConfig(loadConfig(join(ROOT, 'configs', 'full.yaml')), 10).suites.find((s) => s.suite === 'pause_resume')?.cases;
-    expect(pauses?.map((c) => c.id)).toEqual(['light_5m_fast', 'heavy_5m_fast']);
+    expect(pauses?.map((c) => c.id)).toEqual(['light_5m_fast', 'heavy_5m_fast', 'postgres_5m_fast']);
   });
   it('stops starting work at the time limit, keeps what finished, and can resume', async () => {
     const b = bench();
-    const c = cfg(quickStartup({ batches: 2, options: { alive_check_s: 0, measure_size: false } }));
+    const c = cfg(quickStartup({ batches: 2, options: { state_check_s: 0, measure_size: false } }));
     const s = await b.run(c, { maxMinutes: 0 });
     expect(s).toMatchObject({ completed: 0, leftovers: 0 });
     expect(s.stopped).toMatch(/minute limit/);
@@ -172,7 +172,7 @@ describe('command line', () => {
   it('runs the whole flow against the simulator', () => {
     const results = tmp();
     const cfgFile = join(results, 'c.yaml');
-    writeFileSync(cfgFile, 'name: t\nsize: { vcpus: 2, memGiB: 4, diskGiB: 10 }\nbudget: { run_usd: 1, provider_usd: 1, day_usd: 1 }\nsuites:\n  - suite: startup\n    cases: [{ id: s, batches: 2, options: { alive_check_s: 0 } }]\n');
+    writeFileSync(cfgFile, 'name: t\nsize: { vcpus: 2, memGiB: 4, diskGiB: 10 }\nbudget: { run_usd: 1, provider_usd: 1, day_usd: 1 }\nsuites:\n  - suite: startup\n    cases: [{ id: s, batches: 2, options: { state_check_s: 0 } }]\n');
     const r = cli(['run', '--config', cfgFile, '--simulate', '--results', results]);
     expect(r.text).toContain('SIMULATED');
     const id = /bench report (\w+)/.exec(r.text)?.[1] as string;

@@ -61,7 +61,7 @@ Add `--fast` to any config. Pauses of 5 minutes, 1 hour and 24 hours become one 
 | Config | What it does | One provider | With `--fast` |
 |---|---|---|---|
 | `smoke` | one attempt of each operation | about 3 min | about 3 min |
-| `quick` | startup, 5-minute pause, Node agent task, cost | about 36 min | about 6 min |
+| `quick` | startup, 5-minute pause, Node agent task with think time, cost | about 47 min | about 6 min |
 | `full` | everything built so far, for 7 or more days | days | about 15 min |
 
 ## Compare with your own server

@@ -168,7 +168,7 @@ describe('statuses', () => {
 
   it('separates quota from failure', async () => {
     const b = bench({ quota: 3 });
-    await b.run(cfg(quickStartup({ burst: 6, options: { alive_check_s: 0.5, measure_size: false } })));
+    await b.run(cfg(quickStartup({ burst: 6, options: { state_check_s: 0.5, measure_size: false } })));
     const st = records(b.dir).map((r) => r.status);
     expect(st.filter((x) => x === 'quota').length).toBeGreaterThan(0);
     expect(st).not.toContain('failed');
@@ -176,11 +176,28 @@ describe('statuses', () => {
 
   it('counts a sandbox that dies after it was ready as a failure, and keeps its fast start time', async () => {
     const b = bench({ faults: { diesAfterReadyRate: 1 } });
-    await b.run(cfg(quickStartup({ options: { alive_check_s: 0.6, measure_size: false } })));
+    await b.run(cfg(quickStartup({ options: { state_check_s: 0.6, measure_size: false } })));
     const r = records(b.dir)[0];
     expect(r?.status).toBe('failed');
-    expect(r?.verification['alive_after_wait']).toBe(false);
+    expect(r?.verification['state_after_wait']).toBe(false);
     expect(r?.timings_ms['first_output_ms']).toBeGreaterThan(0);
+  });
+
+  it('spends the wait paused where the provider can pause, and still finds its state', async () => {
+    const b = bench();
+    await b.run(cfg(quickStartup({ options: { state_check_s: 0.3, measure_size: false } })));
+    const r = records(b.dir)[0];
+    expect(r?.verification['state_after_wait']).toBe(true);
+    expect(r?.metrics['waited']).toBe('paused');
+    expect(r?.usage?.segments.map((s) => s.state)).toEqual(['running', 'paused', 'running']);
+  });
+
+  it('keeps the sandbox running through the wait where there is no pause', async () => {
+    const b = bench({ capabilities: { pause: 'no' } });
+    await b.run(cfg(quickStartup({ options: { state_check_s: 0.3, measure_size: false } })));
+    const r = records(b.dir)[0];
+    expect(r?.verification['state_after_wait']).toBe(true);
+    expect(r?.metrics['waited']).toBe('running');
   });
 
   it('blames itself, not the provider, for a bug in a suite', async () => {

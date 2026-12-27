@@ -25,7 +25,7 @@ describe('agent tasks', () => {
     const r = only(b);
     expect(r?.error).toBeNull();
     expect(r?.verification).toMatchObject({ files_match: true, tests_passed: 7, tests_failed: 0, tests_missing: [] });
-    expect(r?.versions.trace).toBe('node-rate-limiter@1');
+    expect(r?.versions.trace).toBe('node-rate-limiter@2');
     expect(r?.timings_ms['work_ms']).toBeGreaterThan(0);
   }, 180_000);
 
@@ -49,6 +49,31 @@ describe('agent tasks', () => {
     await b.run(task('node-rate-limiter'));
     expect(only(b)?.status).toBe('failed');
     expect(only(b)?.verification['files_match']).toBe(false);
+  }, 180_000);
+});
+
+const pgPause = cfg([{ suite: 'pause_resume', cases: [caseOf({ id: 'p', options: { pause_s: 0.3, mem_mb: 8, postgres: true } })] }], { create_timeout_s: 30 });
+
+/** A real Postgres and psql, frozen and thawed. The simulator only finds its processes on Linux. */
+describe.runIf(process.platform === 'linux' && has('ls /usr/lib/postgresql/*/bin/initdb') && has('command -v psql'))('Postgres connection across a pause', () => {
+  it('keeps the connection and times the first statement on it', async () => {
+    const b = bench();
+    await b.run(pgPause);
+    const r = only(b);
+    expect(r?.error).toBeNull();
+    expect(r?.verification).toMatchObject({ pg_client_alive: true, pg_connection_kept: true, same_process: true });
+    expect(r?.timings_ms['pg_query_before_ms']).toBeGreaterThan(0);
+    expect(r?.timings_ms['pg_first_query_ms']).toBeGreaterThan(0);
+  }, 180_000);
+
+  // Postgres hides its environment, so the simulator ends the client but not the server.
+  it('shows a lost connection when the client was restarted, and times a new one', async () => {
+    const b = bench({ faults: { restartOnResume: true } });
+    await b.run(pgPause);
+    const r = only(b);
+    expect(r?.verification).toMatchObject({ pg_client_alive: false, pg_connection_kept: false, pg_server_answers: true });
+    expect(r?.timings_ms['pg_first_query_ms']).toBeNull();
+    expect(r?.timings_ms['pg_reconnect_ms']).toBeGreaterThan(0);
   }, 180_000);
 });
 

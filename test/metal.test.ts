@@ -60,7 +60,7 @@ describe('Firecracker runner, against a stand-in for the binary', () => {
     const m = make();
     state = m.state;
     const rs = await go(m, [
-      { suite: 'startup', cases: [caseOf({ id: 's', options: { alive_check_s: 0 } })] },
+      { suite: 'startup', cases: [caseOf({ id: 's', options: { state_check_s: 0 } })] },
       { suite: 'pause_resume', cases: [caseOf({ id: 'p', options: { pause_s: 0.3, mem_mb: 8 } })] },
     ]);
     expect(rs.map((r) => r.error)).toEqual([null, null]);
@@ -145,7 +145,7 @@ describe('cost comparison', () => {
   });
   it('puts nested virtualization and estimates up front', async () => {
     const m = make();
-    await go(m, [{ suite: 'startup', cases: [caseOf({ id: 's', options: { alive_check_s: 0, measure_size: false } })] }]);
+    await go(m, [{ suite: 'startup', cases: [caseOf({ id: 's', options: { state_check_s: 0, measure_size: false } })] }]);
     const host: HostFacts = { cpu: 'c', threads: 16, memGiB: 64, kernel: 'k', arch: 'x64', virtualized: true, kvm: true, free_disk_gib: 1 };
     const md = metalMarkdown(buildMetal({ manifest: readManifest(m.dir, RUN), server: { server: SERVER, host, capacity: 10, cpu_overcommit: 4, size: SIZE, firecracker: 'stub' }, records: [...unit(1, 36), ...unit(10, 72)], hosted: [], prices, sizes: new Map([['e2b', SIZE]]) }));
     for (const s of ['NOT BARE METAL', 'ESTIMATES', 'single point of failure', '| e2b |']) expect(md).toContain(s);
