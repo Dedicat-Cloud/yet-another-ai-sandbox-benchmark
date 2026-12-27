@@ -3,7 +3,7 @@ import type { BenchConfig } from './config.ts';
 
 export const FAST_MINUTES = 15;
 /** Longest wait of each kind in fast mode. */
-const CAPS: Record<string, number> = { pause_s: 30, alive_check_s: 10 };
+const CAPS: Record<string, number> = { pause_s: 30, state_check_s: 10 };
 
 /** One YABS run takes about 8 minutes, over half the time there is. */
 const TOO_SLOW = new Set(['yabs']);

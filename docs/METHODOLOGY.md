@@ -6,7 +6,7 @@ Version 1, 2026-12-25. Fixed before any full run. Every later change goes in the
 
 | Suite | Clock starts | Clock stops | Success means |
 |---|---|---|---|
-| `startup` | create call | verified output of the first command (`first_output_ms`) | output is correct, and the sandbox still answers 60 seconds later |
+| `startup` | create call | verified output of the first command (`first_output_ms`) | output is correct, and a file written at the start reads back 60 seconds later |
 | `pause_resume` | resume call | verified output of the first command (`resume_first_output_ms`) | everything the vendor documents as kept was kept |
 | `agent_task` | first tool call | last tool call, minus think time (`work_ms`) | files and test results fetched from the sandbox pass a check on the controller |
 | `yabs` | script start | script end | readable results. A hardware baseline only |
@@ -27,16 +27,20 @@ The headline is **cost per completed agent task**: the cost of all counted attem
 - **Threshold:** below 95% completion a provider is listed and marked.
 - **Cold starts:** we cannot see provider caches, so every start is labeled `unknown`.
 - **Retries:** SDK retries are turned off where the SDK allows it. Otherwise repeated requests are counted and stored with each attempt.
+- **Think time:** an agent waits for its model between tool calls. The traces pause 10 to 15 seconds after each call, and that time is billed. Without it the task is a CI job. `work_ms` leaves the pauses out; the cost keeps them.
+- **Idle wait:** the 60 seconds in `startup` are spent paused where the provider can pause, and running where it cannot. The check is that state comes back, not that an idle sandbox stayed up.
+- **Held connection:** `pause_resume` cases with `postgres: true` keep a psql connection to a Postgres in the sandbox open across the pause, and time the first statement on it after the resume (`pg_first_query_ms`). The client process and its connection are stored apart, and a lost connection adds the time to open a new one. The connection is loopback, so this says nothing about a database outside the sandbox.
 - **Cost:** raw usage and a dated price file. Billing is assumed to start at the create call. Free credits are ignored. Plan fees are shown apart. Charges we cannot price are named.
 
 ## Sample sizes for a full run
 
-100 single starts, 10 bursts of 10, 3 bursts of 100, 10 pauses of 5 minutes per memory size, 5 of 1 hour, 2 of 24 hours, and 30 attempts per agent task with and without think time.
+100 single starts, 10 bursts of 10, 3 bursts of 100, 10 pauses of 5 minutes per memory size, 10 more with a held Postgres connection, 5 of 1 hour, 2 of 24 hours, and 30 attempts per agent task with and without think time.
 
 ## Fast mode
 
-`--fast` caps the pause at 30 seconds and the liveness wait at 10 seconds, drops think time, takes at most 2 batches, leaves out YABS, and stops starting work after 15 minutes. The checks are the same. Results are labeled and must not be published or compared with a full run.
+`--fast` caps the pause at 30 seconds and the state wait at 10 seconds, drops think time, takes at most 2 batches, leaves out YABS, and stops starting work after 15 minutes. The checks are the same. Results are labeled and must not be published or compared with a full run.
 
 ## Change log
 
 - 2026-12-25: version 1.
+- 2026-12-27: think pauses raised from 0 to 6 seconds to 10 to 15 seconds (traces are now version 2), and `quick` runs with them. The `startup` wait checks a file instead of an echo, and is spent paused where possible; `alive_check_s` is now `state_check_s`. Added the held Postgres connection to `pause_resume`. No full run existed, so nothing published changes.

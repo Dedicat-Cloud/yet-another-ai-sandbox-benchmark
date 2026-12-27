@@ -1,19 +1,20 @@
 import { randomBytes } from 'node:crypto';
 import { now, sleep } from '../core/clock.ts';
 import { ProviderError } from '../core/errors.ts';
+import { shq } from '../core/session.ts';
 import { numberOption, type Suite } from './types.ts';
 
-/** Create call to verified output of the first command, then: is the sandbox still alive a minute later? */
+/** Create call to verified output of the first command, then: is what it wrote still there a minute later? */
 export const startup: Suite = {
   id: 'startup',
-  describe: 'Time from the create call to verified output, and survival after 60 seconds',
+  describe: 'Time from the create call to verified output, and state that is still there 60 seconds later',
   seconds: (c) => {
-    const alive = numberOption(c, 'alive_check_s', 60);
-    return { typical: alive + 10, max: alive + 300 };
+    const wait = numberOption(c, 'state_check_s', 60);
+    return { typical: wait + 10, max: wait + 300 };
   },
   async run(ctx) {
-    const aliveS = numberOption(ctx.case, 'alive_check_s', 60);
-    const d = ctx.draft;
+    const waitS = numberOption(ctx.case, 'state_check_s', 60);
+    const { provider, caps, draft: d } = ctx;
     // We cannot see a provider's cache, so we do not claim that any start is cold.
     d.metrics['start_temperature'] = 'unknown';
     d.metrics['image_kind'] = 'stock';
@@ -29,15 +30,23 @@ export const startup: Suite = {
     d.verification['first_output'] = first.exitCode === 0 && first.stdout.trim() === token;
     if (!d.verification['first_output']) throw new ProviderError(`First command returned exit ${first.exitCode} and unexpected output`);
 
-    const warm = await s.exec(`echo ${token}`, 60_000);
+    const file = `${s.handle.workdir}/.yaasb-state`;
+    const warm = await s.exec(`echo ${token} > ${shq(file)}`, 60_000);
     d.timings['warm_exec_ms'] = warm.outerMs;
 
-    const left = aliveS * 1000 - (now() - s.createdAt);
-    if (left > 0) await sleep(left);
-    d.verification['alive_after_wait'] = false;
-    const again = await s.exec(`echo ${token}`, 60_000);
-    d.verification['alive_after_wait'] = again.stdout.trim() === token;
-    if (!d.verification['alive_after_wait']) throw new ProviderError(`Sandbox did not answer after ${aliveS} s`);
+    // An idle sandbox need not stay up. Where the provider can pause, the wait is spent paused, and billed as paused.
+    const left = waitS * 1000 - (now() - s.createdAt);
+    const paused = left > 0 && caps.pause === 'yes' && !!provider.pause && !!provider.resume;
+    d.metrics['waited'] = paused ? 'paused' : 'running';
+    d.verification['state_after_wait'] = false;
+    if (paused) {
+      const { ref } = await s.pause();
+      await sleep(left);
+      await s.resume(ref);
+    } else if (left > 0) await sleep(left);
+    const again = await s.exec(`cat ${shq(file)}`, 60_000);
+    d.verification['state_after_wait'] = again.stdout.trim() === token;
+    if (!d.verification['state_after_wait']) throw new ProviderError(`State written at the start was not readable after ${waitS} s`);
     if (ctx.case.options['measure_size'] !== false) {
       await s.installProbe();
       await s.readCpu();

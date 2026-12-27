@@ -1,6 +1,6 @@
 {
   "id": "node-rate-limiter",
-  "version": "1",
+  "version": "2",
   "description": "Node and TypeScript: clone, install, type-check, find a failing test, apply a wrong fix, then the right one",
   "repo": "node-app",
   "commit": "0306b05b16bf7f7c6013623b59523f2bf72c4ec9",
@@ -40,7 +40,7 @@
       "tool": "shell",
       "cmd": "git clone -q -b main repo.bundle app && git -C app rev-parse HEAD",
       "timeout_s": 300,
-      "think_ms": 2000,
+      "think_ms": 11000,
       "expect": {
         "exit": 0,
         "stdout": "^0306b05b16bf7f7c6013623b59523f2bf72c4ec9$"
@@ -52,7 +52,7 @@
       "cmd": "ls -la && cat package.json && cat src/window.ts",
       "cwd": "app",
       "timeout_s": 60,
-      "think_ms": 5000,
+      "think_ms": 14000,
       "expect": {
         "exit": 0,
         "stdout": "SlidingWindow"
@@ -64,7 +64,7 @@
       "cmd": "npm ci --offline --no-audit --no-fund",
       "cwd": "app",
       "timeout_s": 300,
-      "think_ms": 2000,
+      "think_ms": 11000,
       "expect": {
         "exit": 0
       }
@@ -75,7 +75,7 @@
       "cmd": "npm run -s typecheck",
       "cwd": "app",
       "timeout_s": 300,
-      "think_ms": 2000,
+      "think_ms": 11000,
       "expect": {
         "exit": 0
       }
@@ -86,7 +86,7 @@
       "cmd": "npm test",
       "cwd": "app",
       "timeout_s": 300,
-      "think_ms": 6000,
+      "think_ms": 15000,
       "expect": {
         "exit": 1,
         "stdout": "^not ok .* allows exactly max calls in a window$"
@@ -98,7 +98,7 @@
       "cmd": "grep -rn \"limit.max\\|windowMs\" src test",
       "cwd": "app",
       "timeout_s": 60,
-      "think_ms": 3000,
+      "think_ms": 12000,
       "expect": {
         "exit": 0,
         "stdout": "window.ts"
@@ -110,7 +110,7 @@
       "path": "app/src/window.ts",
       "old": "if (recent.length > this.limit.max) {",
       "new": "if (recent.length >= this.limit.max) {",
-      "think_ms": 4000
+      "think_ms": 13000
     },
     {
       "id": "test-2",
@@ -118,7 +118,7 @@
       "cmd": "npm test",
       "cwd": "app",
       "timeout_s": 300,
-      "think_ms": 5000,
+      "think_ms": 14000,
       "expect": {
         "exit": 1,
         "stdout": "^not ok .* allows a call again when the oldest one leaves the window$"
@@ -130,7 +130,7 @@
       "path": "app/src/window.ts",
       "old": "now - t <= this.limit.windowMs",
       "new": "now - t < this.limit.windowMs",
-      "think_ms": 3000
+      "think_ms": 12000
     },
     {
       "id": "typecheck-2",
@@ -138,7 +138,7 @@
       "cmd": "npm run -s typecheck",
       "cwd": "app",
       "timeout_s": 300,
-      "think_ms": 1000,
+      "think_ms": 10000,
       "expect": {
         "exit": 0
       }
@@ -149,7 +149,7 @@
       "cmd": "npm test > report.tap && cat report.tap",
       "cwd": "app",
       "timeout_s": 300,
-      "think_ms": 2000,
+      "think_ms": 11000,
       "expect": {
         "exit": 0,
         "stdout": "^# fail 0$"

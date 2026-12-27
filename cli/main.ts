@@ -145,7 +145,7 @@ function forSimulator(cfg: BenchConfig): BenchConfig {
       ...s,
       cases: s.cases.map((c) => {
         const o = { ...c.options };
-        for (const k of ['pause_s', 'alive_check_s']) if (typeof o[k] === 'number') o[k] = Math.min(o[k], 1);
+        for (const k of ['pause_s', 'state_check_s']) if (typeof o[k] === 'number') o[k] = Math.min(o[k], 1);
         if (typeof o['mem_mb'] === 'number') o['mem_mb'] = Math.min(o['mem_mb'], 64);
         if ('trace' in o) o['think'] = false;
         return { ...c, burst: Math.min(c.burst, 10), options: o };

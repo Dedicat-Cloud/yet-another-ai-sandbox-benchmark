@@ -20,7 +20,7 @@ export const cfg = (suites: BenchConfig['suites'], over: Partial<BenchConfig> = 
   name: 'test', providers: ['fake'], size: { vcpus: 2, memGiB: 4, diskGiB: 10 }, concurrency: 1, create_timeout_s: 1, void_if_loop_delay_p99_ms: 60_000,
   budget: { run_usd: 1000, provider_usd: 1000, day_usd: 1000 }, suites, ...over,
 });
-export const quickStartup = (over: Partial<CaseConfig> = {}): BenchConfig['suites'] => [{ suite: 'startup', cases: [caseOf({ id: 'single', options: { alive_check_s: 0, measure_size: false }, ...over })] }];
+export const quickStartup = (over: Partial<CaseConfig> = {}): BenchConfig['suites'] => [{ suite: 'startup', cases: [caseOf({ id: 'single', options: { state_check_s: 0, measure_size: false }, ...over })] }];
 
 export interface Bench {
   dir: string;

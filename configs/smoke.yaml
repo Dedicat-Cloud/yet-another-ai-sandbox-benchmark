@@ -5,7 +5,7 @@ budget: { run_usd: 1, provider_usd: 1, day_usd: 5 }
 suites:
   - suite: startup
     cases:
-      - { id: single_stock, options: { alive_check_s: 10 } }
+      - { id: single_stock, options: { state_check_s: 10 } }
   - suite: pause_resume
     cases:
       - { id: pause_10s, options: { pause_s: 10, mem_mb: 64 } }

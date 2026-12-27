@@ -1,6 +1,6 @@
 {
   "id": "python-postgres-transfers",
-  "version": "1",
+  "version": "2",
   "description": "Python web app on Postgres: start the database, migrate, run integration tests, fix a missing transaction",
   "repo": "python-app",
   "commit": "aa96580e4dd76919362e07440c44a37c4ef568d3",
@@ -58,7 +58,7 @@
       "tool": "shell",
       "cmd": "git clone -q -b main repo.bundle app && git -C app rev-parse HEAD",
       "timeout_s": 300,
-      "think_ms": 2000,
+      "think_ms": 11000,
       "expect": {
         "exit": 0,
         "stdout": "^aa96580e4dd76919362e07440c44a37c4ef568d3$"
@@ -70,7 +70,7 @@
       "cmd": "ls && cat app/web.py && cat migrations/*.sql",
       "cwd": "app",
       "timeout_s": 60,
-      "think_ms": 5000,
+      "think_ms": 14000,
       "expect": {
         "exit": 0,
         "stdout": "def transfer"
@@ -82,7 +82,7 @@
       "cmd": "python3 -m venv .venv && .venv/bin/python -m pip install -q --disable-pip-version-check --no-index --find-links ../mirror -r requirements.txt",
       "cwd": "app",
       "timeout_s": 300,
-      "think_ms": 2000,
+      "think_ms": 11000,
       "expect": {
         "exit": 0
       }
@@ -93,7 +93,7 @@
       "cmd": "sh ops/pg.sh start",
       "cwd": "app",
       "timeout_s": 120,
-      "think_ms": 1000,
+      "think_ms": 10000,
       "expect": {
         "exit": 0,
         "stdout": "^ready$"
@@ -105,7 +105,7 @@
       "cmd": ".venv/bin/python -m app.migrate",
       "cwd": "app",
       "timeout_s": 120,
-      "think_ms": 2000,
+      "think_ms": 11000,
       "expect": {
         "exit": 0,
         "stdout": "applied 002_transfers.sql"
@@ -117,7 +117,7 @@
       "cmd": ".venv/bin/python -m pytest -q -p no:cacheprovider",
       "cwd": "app",
       "timeout_s": 300,
-      "think_ms": 6000,
+      "think_ms": 15000,
       "expect": {
         "exit": 1,
         "stdout": "^FAILED tests/test_api.py::test_overdraft_is_refused_and_changes_nothing"
@@ -129,7 +129,7 @@
       "path": "app/app/web.py",
       "old": "            return reply(409, {\"error\": \"insufficient funds\"})",
       "new": "            db.run(\"ROLLBACK\")\n            return reply(409, {\"error\": \"insufficient funds\"})",
-      "think_ms": 4000
+      "think_ms": 13000
     },
     {
       "id": "test-2",
@@ -137,7 +137,7 @@
       "cmd": ".venv/bin/python -m pytest -q -p no:cacheprovider",
       "cwd": "app",
       "timeout_s": 300,
-      "think_ms": 5000,
+      "think_ms": 14000,
       "expect": {
         "exit": 1,
         "stdout": "^FAILED tests/test_api.py::test_failed_transfer_leaves_no_trace"
@@ -149,7 +149,7 @@
       "path": "app/app/web.py",
       "old": "        db.run(\"UPDATE accounts SET balance = balance - :a WHERE name = :n\", a=amount, n=t[\"from\"])",
       "new": "        db.run(\"BEGIN\")\n        db.run(\"UPDATE accounts SET balance = balance - :a WHERE name = :n\", a=amount, n=t[\"from\"])",
-      "think_ms": 1000
+      "think_ms": 10000
     },
     {
       "id": "right-fix-2",
@@ -157,7 +157,7 @@
       "path": "app/app/web.py",
       "old": "        return reply(201, {\"ok\": True})",
       "new": "        db.run(\"COMMIT\")\n        return reply(201, {\"ok\": True})",
-      "think_ms": 3000
+      "think_ms": 12000
     },
     {
       "id": "test-3",
@@ -165,7 +165,7 @@
       "cmd": ".venv/bin/python -m pytest -q -p no:cacheprovider --junitxml=report.xml",
       "cwd": "app",
       "timeout_s": 300,
-      "think_ms": 2000,
+      "think_ms": 11000,
       "expect": {
         "exit": 0,
         "stdout": "6 passed"

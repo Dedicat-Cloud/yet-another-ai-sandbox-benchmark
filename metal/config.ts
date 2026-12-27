@@ -23,7 +23,7 @@ export function metalConfig(o: { size: Size; max: number; fast: boolean }): Benc
     void_if_loop_delay_p99_ms: 5_000,
     budget: { run_usd: 1e9, provider_usd: 1e9, day_usd: 1e9 },
     suites: [
-      { suite: 'startup', cases: [c('single_stock', o.fast ? 2 : 100, 1, { alive_check_s: alive }), ...(burst > 1 ? [c(`burst_${burst}_stock`, o.fast ? 1 : 10, burst, { alive_check_s: alive, measure_size: false })] : [])] },
+      { suite: 'startup', cases: [c('single_stock', o.fast ? 2 : 100, 1, { state_check_s: alive }), ...(burst > 1 ? [c(`burst_${burst}_stock`, o.fast ? 1 : 10, burst, { state_check_s: alive, measure_size: false })] : [])] },
       { suite: 'pause_resume', cases: [c(o.fast ? 'light_30s' : 'light_5m', o.fast ? 2 : 10, 1, { pause_s: o.fast ? 30 : 300, mem_mb: 64 }), ...(o.fast ? [] : [c('heavy_5m', 10, 1, { pause_s: 300, mem_mb: 2048 })])] },
       { suite: 'agent_task', cases: Object.entries(TRACES).flatMap(([k, trace]) => steps.map((n) => c(`${k}_x${n}`, o.fast ? 1 : n === 1 ? 30 : 5, n, { trace, think: false }))) },
     ],

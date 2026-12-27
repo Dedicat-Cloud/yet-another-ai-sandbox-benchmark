@@ -219,7 +219,7 @@ export class FakeProvider implements SandboxProvider {
   async resume(ref: PauseRef): Promise<SandboxHandle> {
     await sleep(this.o.resumeMs?.(this.r) ?? 5 + 10 * this.r());
     const m = this.meta(ref.id);
-    if (!m) throw new ProviderError('not found', { code: 'not_found', httpStatus: 404 });
+    if (!m || m.state === 'dead') throw new ProviderError('not found', { code: 'not_found', httpStatus: 404 });
     for (const p of this.pids(ref.id)) kill(p, 'SIGCONT');
     this.save({ ...m, state: 'running' });
     return ref.handle;

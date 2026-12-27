@@ -1,14 +1,14 @@
-# Startup, a 5-minute pause, one agent task, and cost. Add --fast for a pass of about 15 minutes.
+# Startup, a 5-minute pause, one agent task with think time, and cost. Add --fast for a pass of about 15 minutes.
 name: quick
 size: { vcpus: 2, memGiB: 4, diskGiB: 10 }
 budget: { run_usd: 5, provider_usd: 5, day_usd: 20 }
 suites:
   - suite: startup
     cases:
-      - { id: single_stock, batches: 5, per_batch: 2, options: { alive_check_s: 60 } }
+      - { id: single_stock, batches: 5, per_batch: 2, options: { state_check_s: 60 } }
   - suite: pause_resume
     cases:
       - { id: light_5m, batches: 3, options: { pause_s: 300, mem_mb: 64 } }
   - suite: agent_task
     cases:
-      - { id: node, batches: 5, options: { trace: node-rate-limiter, think: false } }
+      - { id: node_think, batches: 5, options: { trace: node-rate-limiter, think: true } }
