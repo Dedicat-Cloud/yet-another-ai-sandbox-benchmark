@@ -1,10 +1,10 @@
 # Status
 
-Updated 2026-12-25.
+Updated 2026-12-27.
 
 **The project is named Yet Another AI Sandbox Benchmark** (`yet-another-ai-sandbox-benchmark`). Earlier working names are dropped. Tags use the full name; resource names use the short prefix `yaasb-` because some providers cap names at 63 characters. The CLI command is `bench`.
 
-**No live provider call has been made, and nothing has been spent.** There are no real results.
+**Only the ComputeSDK adapter has run live, on 2026-12-27.** All 11 of its providers passed `bench conform`.
 
 ## Tested against the simulator only
 

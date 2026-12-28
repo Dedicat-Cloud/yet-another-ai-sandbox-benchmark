@@ -33,6 +33,22 @@ export interface CaseReport {
   size: { requested: Size | null; documented: Size | null; measured: Record<string, unknown> | null };
 }
 
+/** One kind of machine a provider placed us on, as seen from inside. */
+export interface Machine {
+  provider: string;
+  cpu: string;
+  cpu_id: string;
+  cpus: number | null;
+  mem_gib: number | null;
+  disk_gib: number | null;
+  fs: string;
+  image: string;
+  os: string;
+  region: string;
+  near: string;
+  attempts: number;
+}
+
 export interface Report {
   simulated: boolean;
   mode: 'fast' | 'normal';
@@ -47,6 +63,7 @@ export interface Report {
   price_age_days: number;
   warnings: string[];
   cases: CaseReport[];
+  machines: Machine[];
   scenarios: Record<string, Scenarios>;
 }
 
@@ -150,10 +167,30 @@ export function buildReport(o: { resultsDir: string; runId: string; prices: Pric
     const caps = o.caps[id];
     if (p && size && caps) sc[id] = scenarios(p, size, caps);
   }
+  const seen = new Map<string, Machine>();
+  for (const { record: r } of stored) {
+    if (!r.size.measured) continue;
+    const x = machineOf(r);
+    const k = JSON.stringify(x);
+    seen.set(k, { ...x, attempts: (seen.get(k)?.attempts ?? 0) + 1 });
+  }
+  const machines = [...seen.values()].sort((a, b) => a.provider.localeCompare(b.provider) || b.attempts - a.attempts);
   const times = stored.map((s) => s.record.started_at).sort();
   return {
     simulated, mode: m.mode, run_id: o.runId, generated_from: path, harness: m.harness, started_at: times[0] ?? null, ended_at: times.at(-1) ?? null, stopped: m.stopped, leftovers: m.leftovers,
-    price_file: o.prices.file, price_age_days: age, warnings, cases, scenarios: sc,
+    price_file: o.prices.file, price_age_days: age, warnings, cases, machines, scenarios: sc,
+  };
+}
+
+/** Values come from inside a sandbox, so they are cut short and cannot break a Markdown table. */
+function machineOf(r: BenchRecord): Machine {
+  const m: Record<string, unknown> = { ...r.size.measured, image: r.versions.image, region: r.region.provider };
+  const text = (k: string): string => (typeof m[k] === 'string' || typeof m[k] === 'number' ? String(m[k]).replace(/[^\w .,:()@/+-]/g, '').slice(0, 80) : '');
+  const gib = (k: string, unit: number): number | null => (typeof m[k] === 'number' ? Math.round((10 * m[k]) / unit) / 10 : null);
+  return {
+    provider: r.provider, cpu: text('cpu_model'), cpu_id: ['cpu_vendor', 'cpu_family', 'cpu_model_id', 'cpu_stepping'].map(text).filter(Boolean).join(' '),
+    cpus: typeof m['visible_cpus'] === 'number' ? m['visible_cpus'] : null, mem_gib: gib('mem_total_kib', 2 ** 20), disk_gib: gib('disk_total_bytes', 2 ** 30), fs: text('disk_fs'),
+    image: text('image'), os: text('os'), region: text('region'), near: [text('net_colo'), text('net_country')].filter(Boolean).join(' '), attempts: 0,
   };
 }
 
@@ -210,6 +247,13 @@ export function toMarkdown(r: Report): string {
     }
   }
   L.push('');
+
+  if (r.machines.length) {
+    L.push('## Machines seen from inside', '', 'What each sandbox reported about itself, not what was sold. The CPU ID is vendor, family, model and stepping, for hosts that hide the CPU name. Memory type and drive model are not shown to a sandbox. Image and region are blank where the provider does not name them. Near is the closest Cloudflare site to the sandbox: a hint about its region, not proof. The raw records hold more.', '', '| Provider | CPU | CPU ID | Visible CPUs | Memory | Disk | File system | Image | OS | Region | Near | Attempts |', '|---|---|---|---:|---:|---:|---|---|---|---|---|---:|');
+    const gib = (v: number | null): string => (v === null ? '' : `${v} GiB`);
+    for (const x of r.machines) L.push(`| ${x.provider} | ${x.cpu} | ${x.cpu_id} | ${x.cpus ?? ''} | ${gib(x.mem_gib)} | ${gib(x.disk_gib)} | ${x.fs} | ${x.image} | ${x.os} | ${x.region} | ${x.near} | ${x.attempts} |`);
+    L.push('');
+  }
 
   const pr = r.cases.filter((c) => c.suite === 'pause_resume');
   if (pr.length) {

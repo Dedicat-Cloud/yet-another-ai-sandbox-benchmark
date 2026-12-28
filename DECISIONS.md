@@ -1,11 +1,12 @@
 # Decisions
 
-All dated 2026-12-25.
+All dated 2026-12-25 unless a row says otherwise.
 
 | Decision | Why |
 |---|---|
 | New repo, not a fork of `computesdk/benchmarks` | See PRIOR_ART.md |
 | Use each vendor's official SDK, and count its requests | It is what customers use, and its types check our calls. Cloudflare has no outside SDK, so it uses the HTTP bridge |
+| 2026-12-27: ComputeSDK added as a second way in, under `computesdk-*` names | The owner asked for it. One key and one credit balance reach 11 providers. Direct adapters stay the main ones, and the two are never merged |
 | Node runs the TypeScript directly, with no build step | Fewer moving parts for people reproducing a run. Needs Node 22.18 or newer |
 | The guest probe is Go, and its binaries are committed | Users need no Go toolchain. CI rebuilds them and compares checksums |
 | The simulator runs real commands in local folders | The suites are proved with real git, npm, Python and Postgres. It offers no isolation |

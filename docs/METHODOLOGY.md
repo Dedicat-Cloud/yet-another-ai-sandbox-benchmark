@@ -30,7 +30,7 @@ The headline is **cost per completed agent task**: the cost of all counted attem
 - **Think time:** an agent waits for its model between tool calls. The traces pause 10 to 15 seconds after each call, and that time is billed. Without it the task is a CI job. `work_ms` leaves the pauses out; the cost keeps them.
 - **Idle wait:** the 60 seconds in `startup` are spent paused where the provider can pause, and running where it cannot. The check is that state comes back, not that an idle sandbox stayed up.
 - **Held connection:** `pause_resume` cases with `postgres: true` keep a psql connection to a Postgres in the sandbox open across the pause, and time the first statement on it after the resume (`pg_first_query_ms`). The client process and its connection are stored apart, and a lost connection adds the time to open a new one. The connection is loopback, so this says nothing about a database outside the sandbox.
-- **Cost:** raw usage and a dated price file. Billing is assumed to start at the create call. Free credits are ignored. Plan fees are shown apart. Charges we cannot price are named.
+- **Cost:** raw usage and a dated price file. Billing is assumed to run from the create call to the delete request that worked. Free credits are ignored. Plan fees are shown apart. Charges we cannot price are named.
 
 ## Sample sizes for a full run
 

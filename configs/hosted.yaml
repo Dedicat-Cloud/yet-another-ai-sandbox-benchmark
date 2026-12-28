@@ -1,0 +1,16 @@
+# All providers side by side, no think time, and enough batches for intervals. Used for the ComputeSDK run.
+name: hosted
+size: { vcpus: 2, memGiB: 4, diskGiB: 10 }
+concurrency: 11
+budget: { run_usd: 6, provider_usd: 1.5, day_usd: 10 }
+suites:
+  - suite: startup
+    cases:
+      - { id: single_stock, batches: 10, options: { state_check_s: 10 } }
+  - suite: pause_resume
+    cases:
+      - { id: light_30s, batches: 5, options: { pause_s: 30, mem_mb: 64 } }
+  - suite: agent_task
+    cases:
+      - { id: node, batches: 10, options: { trace: node-rate-limiter, think: false } }
+      - { id: python_postgres, batches: 5, options: { trace: python-postgres-transfers, think: false } }

@@ -4,7 +4,7 @@
 checked: "2026-12-25"
 currency: USD
 providers:
-  e2b:
+  e2b: &e2b
     model: resource
     rates: { vcpu_hour: 0.0504, gib_hour: 0.0162, disk_gib_hour: null }
     cpu_basis: allocated
@@ -18,7 +18,7 @@ providers:
     plan: { name: Hobby, usd_month: 0, note: "Pro is $150/month and raises the caps from 10 to 100 concurrent and 1 h to 24 h" }
     unverified: [minimum_s, disk_gib_hour, snapshot_gib_month, egress_gib]
     sources: ["https://e2b.dev/pricing", "https://docs.e2b.dev/billing.md", "https://docs.e2b.dev/faq/calculate-sandbox-price.md"]
-  daytona:
+  daytona: &daytona
     model: resource
     rates: { vcpu_hour: 0.0504, gib_hour: 0.0162, disk_gib_hour: 0.000108 }
     cpu_basis: allocated
@@ -32,7 +32,7 @@ providers:
     plan: { name: Pay as you go, usd_month: 0 }
     unverified: [minimum_s, disk_included_gib, snapshot_gib_month, egress_gib]
     sources: ["https://www.daytona.io/pricing", "https://www.daytona.io/docs/en/billing"]
-  modal:
+  modal: &modal
     model: resource
     # Modal prices and reserves physical cores (SDK 0.12.1: "Reservation of physical CPU cores").
     # We count 2 vCPUs per physical core, and the adapter requests vcpus / 2 cores.
@@ -50,7 +50,7 @@ providers:
     unverified: [minimum_s, vcpu_per_core, snapshot_gib_month]
     note: "Billed at max(request, actual). We request the full size, so allocated is the floor. The 2 vCPUs per core ratio is our assumption; check it against the measured size."
     sources: ["https://modal.com/pricing", "https://modal.com/docs/guide/sandbox-resources"]
-  vercel:
+  vercel: &vercel
     model: resource
     rates: { vcpu_hour: 0.128, gib_hour: 0.0212, disk_gib_hour: 0 }
     cpu_basis: active
@@ -81,7 +81,7 @@ providers:
     unverified: [minimum_s, snapshot_gib_month]
     note: "Workers and Durable Objects requests are billed on top and are not modeled. Included monthly usage is ignored."
     sources: ["https://developers.cloudflare.com/containers/platform/pricing/", "https://developers.cloudflare.com/sandbox/platform/pricing/index.md"]
-  boat:
+  boat: &boat
     model: bundle
     bundles:
       - { vcpus: 2, mem_gib: 4, disk_gib: 51, usd_hour: 0.018 }
@@ -113,7 +113,7 @@ providers:
     plan: { name: Pro, usd_month: 20, note: "Includes 200 GiB of disk across the account" }
     unverified: [minimum_s, paused, snapshot_gib_month]
     sources: ["https://instabox.sh/pricing", "https://instabox.sh/docs/account/limits"]
-  superserve:
+  superserve: &superserve
     model: resource
     rates: { vcpu_hour: 0.0504, gib_hour: 0.0162, disk_gib_hour: 0.000108 }
     cpu_basis: allocated
@@ -127,7 +127,7 @@ providers:
     plan: { name: Developer, usd_month: 20, note: "Includes $20 of usage" }
     unverified: [minimum_s, egress_gib]
     sources: ["https://www.superserve.ai/pricing/", "https://www.superserve.ai/terms-of-service/"]
-  freestyle:
+  freestyle: &freestyle
     model: resource
     rates: { vcpu_hour: 0.04032, gib_hour: 0.0129, disk_gib_hour: 0.000086 }
     cpu_basis: allocated
@@ -156,6 +156,76 @@ providers:
     unverified: [snapshot_gib_month]
     note: "The terms of service say $0.041 per hour for 1 vCPU + 1 GiB; the docs say $0.040. We use the docs."
     sources: ["https://isorun-docs.pages.dev/getting-started/pricing", "https://isorun-landing.pages.dev/terms"]
+  # Runs through ComputeSDK are costed at what each provider charges directly, so its fee is left out. That fee is
+  # 5% when buying credit. Its hourly rates matched these list prices on 2026-12-27.
+  computesdk-e2b: *e2b
+  computesdk-daytona: *daytona
+  computesdk-modal: *modal
+  computesdk-vercel: *vercel
+  computesdk-boat: *boat
+  computesdk-superserve: *superserve
+  computesdk-freestyle: *freestyle
+  # No direct adapter for these four yet. Read 2026-12-27.
+  computesdk-archil:
+    model: resource
+    rates: { vcpu_hour: 0.055, gib_hour: 0.02, disk_gib_hour: null }
+    cpu_basis: allocated
+    increment_s: 60
+    minimum_s: 0
+    per_creation_usd: 0
+    paused: { compute: false, disk: true }
+    disk_included_gib: 0
+    snapshot_gib_month: 0.2
+    egress_gib: 0.07
+    plan: { name: Developer, usd_month: 10, note: "A minimum that usage counts towards. A free tier exists" }
+    unverified: [minimum_s, increment_s]
+    note: "Metered every minute. Active storage is $0.20 per GiB-month."
+    sources: ["https://docs.archil.com/administration/billing.md"]
+  computesdk-beam:
+    model: resource
+    rates: { vcpu_hour: 0.05, gib_hour: 0.01, disk_gib_hour: 0 }
+    cpu_basis: allocated
+    increment_s: 0.001
+    minimum_s: 0
+    per_creation_usd: 0
+    paused: { compute: false, disk: true }
+    disk_included_gib: 0
+    snapshot_gib_month: null
+    egress_gib: 0
+    plan: { name: Developer, usd_month: 20, note: "Includes $20 of usage" }
+    unverified: [minimum_s, cpu_basis, snapshot_gib_month]
+    note: "The Performance tier, the default for new accounts. Shared and Spot cost less. Disk is not billed yet."
+    sources: ["https://www.beam.cloud/pricing", "https://docs.beam.cloud/v2/resources/pricing-and-billing"]
+  computesdk-groundbox:
+    model: resource
+    rates: { vcpu_hour: 0.04, gib_hour: 0, disk_gib_hour: 0 }
+    cpu_basis: allocated
+    increment_s: 1
+    minimum_s: 0
+    per_creation_usd: 0
+    paused: { compute: false, disk: true }
+    disk_included_gib: 0
+    snapshot_gib_month: null
+    egress_gib: null
+    plan: { name: Starter, usd_month: 20, note: "Includes $20 of usage" }
+    unverified: [minimum_s, cpu_basis, snapshot_gib_month, egress_gib]
+    note: "Up to 4 GB of memory per vCPU is included. Paused disk costs $0.05 per GB-month and is not counted."
+    sources: ["https://groundbox.dev/sandboxes", "https://groundbox.dev/docs/sandboxes/stop.md"]
+  computesdk-microsandbox:
+    model: resource
+    rates: { vcpu_hour: 0.048, gib_hour: 0.003, disk_gib_hour: 6.25e-05 }
+    cpu_basis: allocated
+    increment_s: 1
+    minimum_s: 0
+    per_creation_usd: 0
+    paused: { compute: false, disk: true }
+    disk_included_gib: 0
+    snapshot_gib_month: 0.08
+    egress_gib: null
+    plan: { name: Builder, usd_month: 20, note: "Fully credited to usage" }
+    unverified: [minimum_s, egress_gib]
+    note: "The Performance tier. Shared costs less."
+    sources: ["https://microsandbox.dev/pricing", "https://docs.microsandbox.dev/cloud/pricing.md"]
   fake:
     model: resource
     rates: { vcpu_hour: 0.05, gib_hour: 0.015, disk_gib_hour: 0.0001 }

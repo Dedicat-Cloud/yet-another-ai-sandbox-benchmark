@@ -101,6 +101,19 @@ describe('budget', () => {
     expect(s.leftovers).toBe(0);
   });
 
+  it('does not bill the wait for a delete to be confirmed', async () => {
+    const b = bench();
+    const real = b.fake.destroy.bind(b.fake);
+    b.fake.destroy = async (r) => {
+      await new Promise((ok) => setTimeout(ok, 1_500));
+      await real(r);
+    };
+    await b.run(cfg(quickStartup()));
+    const r = loadRecords(rawPath(b.dir, RUN))[0]?.record;
+    expect(r?.timings_ms['destroy_ms']).toBeGreaterThan(1_400);
+    expect(r?.usage?.segments.reduce((x, y) => x + y.ms, 0)).toBeLessThan(1_400);
+  });
+
   it('never lets concurrent reservations exceed any cap', async () => {
     const b = new Budget(join(tmp(), 'spend.jsonl'), { runUsd: 1, providerUsd: 0.5, dayUsd: 10 }, RUN, true);
     const r = await Promise.allSettled(Array.from({ length: 50 }, async () => b.reserve('a', 0.1)));
