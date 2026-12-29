@@ -8,6 +8,7 @@ Version 1, 2026-12-25. Fixed before any full run. Every later change goes in the
 |---|---|---|---|
 | `startup` | create call | verified output of the first command (`first_output_ms`) | output is correct, and a file written at the start reads back 60 seconds later |
 | `pause_resume` | resume call | verified output of the first command (`resume_first_output_ms`) | everything the vendor documents as kept was kept |
+| `isolation` | delete confirmed | sandbox gone from the provider's list (`delisted_ms`) | a second sandbox sees no file or process of the first, and nothing is left after the delete |
 | `agent_task` | first tool call | last tool call, minus think time (`work_ms`) | files and test results fetched from the sandbox pass a check on the controller |
 | `yabs` | script start | script end | readable results. A hardware baseline only |
 
@@ -30,11 +31,14 @@ The headline is **cost per completed agent task**: the cost of all counted attem
 - **Think time:** an agent waits for its model between tool calls. The traces pause 10 to 15 seconds after each call, and that time is billed. Without it the task is a CI job. `work_ms` leaves the pauses out; the cost keeps them.
 - **Idle wait:** the 60 seconds in `startup` are spent paused where the provider can pause, and running where it cannot. The check is that state comes back, not that an idle sandbox stayed up.
 - **Held connection:** `pause_resume` cases with `postgres: true` keep a psql connection to a Postgres in the sandbox open across the pause, and time the first statement on it after the resume (`pg_first_query_ms`). The client process and its connection are stored apart, and a lost connection adds the time to open a new one. The connection is loopback, so this says nothing about a database outside the sandbox.
+- **Isolation:** a sandbox holds a marked file, a marked process and an open port. A second sandbox of the same account looks for them. A port it can reach is recorded (`network_private`), not failed, because some vendors share a network within an account on purpose. Only the addresses the first sandbox sees on itself are tried, and only our own sandboxes. The simulator has no isolation, so this suite always fails there.
+- **Cleanup:** the first sandbox is then deleted. It must leave the provider's list within 60 seconds, and a new sandbox must find no marker and no answer on the old addresses. The new one may be on another host, so this does not prove that disks are wiped. Files and processes a task leaves inside its own sandbox are not scored: the task does the same everywhere.
+- **Outbound traffic:** the default is recorded (`outbound_open`: can a new sandbox reach the npm registry over TCP?). Outbound control, meaning whether a deny rule really blocks TCP, UDP, DNS and IPv6, is not tested yet: our adapters have no common way to set such a rule.
 - **Cost:** raw usage and a dated price file. Billing is assumed to run from the create call to the delete request that worked. Free credits are ignored. Plan fees are shown apart. Charges we cannot price are named.
 
 ## Sample sizes for a full run
 
-100 single starts, 10 bursts of 10, 3 bursts of 100, 10 pauses of 5 minutes per memory size, 10 more with a held Postgres connection, 5 of 1 hour, 2 of 24 hours, and 30 attempts per agent task with and without think time.
+100 single starts, 10 bursts of 10, 3 bursts of 100, 10 pauses of 5 minutes per memory size, 10 more with a held Postgres connection, 5 of 1 hour, 2 of 24 hours, 10 isolation checks, and 30 attempts per agent task with and without think time.
 
 ## Fast mode
 
@@ -44,3 +48,4 @@ The headline is **cost per completed agent task**: the cost of all counted attem
 
 - 2026-12-25: version 1.
 - 2026-12-27: think pauses raised from 0 to 6 seconds to 10 to 15 seconds (traces are now version 2), and `quick` runs with them. The `startup` wait checks a file instead of an echo, and is spent paused where possible; `alive_check_s` is now `state_check_s`. Added the held Postgres connection to `pause_resume`. No full run existed, so nothing published changes.
+- 2026-12-29: added the `isolation` suite: what a neighbor sandbox can see, what is left after a delete, and whether outbound traffic is open by default.

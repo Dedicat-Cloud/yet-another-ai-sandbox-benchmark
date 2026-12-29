@@ -5,6 +5,8 @@
 //	probe time -- <sh command>                         run it, then report in-sandbox time on stderr
 //	probe survive start -dir D -mem-mb N [-port P]     start the survival daemon
 //	probe survive check -dir D [-net host:port]        check what survived, as JSON
+//	probe listen MARK                                  leave a process that answers MARK on every address, as JSON
+//	probe ask TOKEN ADDR...                            which addresses answer yaasb-mark-TOKEN, as JSON
 //	probe agent -vsock PORT                             serve exec and files to the host of a microVM
 package main
 
@@ -31,11 +33,11 @@ import (
 	"time"
 )
 
-const version = "2"
+const version = "3"
 
 func main() {
 	if len(os.Args) < 2 {
-		fail(errors.New("usage: probe info|time|survive|agent"))
+		fail(errors.New("usage: probe info|time|survive|listen|ask|agent"))
 	}
 	switch os.Args[1] {
 	case "info":
@@ -46,6 +48,10 @@ func main() {
 		agent(os.Args[2:])
 	case "survive":
 		survive(os.Args[2:])
+	case "listen":
+		listen(os.Args[2:])
+	case "ask":
+		ask(os.Args[2:])
 	default:
 		fail(fmt.Errorf("unknown command %q", os.Args[1]))
 	}
@@ -402,4 +408,78 @@ func check(dir, sf, netAddr string) map[string]any {
 		}
 	}
 	return out
+}
+
+// listen starts a copy of itself that outlives the command. MARK is in its arguments, so a process list shows it.
+func listen(args []string) {
+	if len(args) == 1 {
+		self, _ := os.Executable()
+		c := exec.Command(self, "listen", args[0], "daemon")
+		c.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+		out, err := c.StdoutPipe()
+		if err != nil {
+			fail(err)
+		}
+		if err := c.Start(); err != nil {
+			fail(err)
+		}
+		line, err := bufio.NewReader(out).ReadString('\n')
+		if err != nil {
+			fail(fmt.Errorf("listener did not start: %w", err))
+		}
+		fmt.Print(line)
+		return
+	}
+	if len(args) != 2 || args[1] != "daemon" {
+		fail(errors.New("usage: probe listen MARK"))
+	}
+	signal.Ignore(syscall.SIGHUP)
+	l, err := net.Listen("tcp", ":0")
+	if err != nil {
+		fail(err)
+	}
+	ifs, err := net.InterfaceAddrs()
+	if err != nil {
+		fail(err)
+	}
+	port := strconv.Itoa(l.Addr().(*net.TCPAddr).Port)
+	addrs := []string{}
+	for _, a := range ifs {
+		n, ok := a.(*net.IPNet)
+		// An IPv6 link-local address means nothing without the name of the local interface.
+		if ok && (n.IP.To4() != nil || !n.IP.IsLinkLocalUnicast()) {
+			addrs = append(addrs, net.JoinHostPort(n.IP.String(), port))
+		}
+	}
+	emit(addrs)
+	for {
+		c, err := l.Accept()
+		if err != nil {
+			fail(err)
+		}
+		fmt.Fprint(c, args[0])
+		c.Close()
+	}
+}
+
+// ask needs the right answer, because some networks accept every connection. It takes the bare token, so
+// that its own arguments never look like the mark.
+func ask(args []string) {
+	if len(args) < 1 {
+		fail(errors.New("usage: probe ask TOKEN ADDR..."))
+	}
+	out := []string{}
+	for _, a := range args[1:] {
+		c, err := net.DialTimeout("tcp", a, 3*time.Second)
+		if err != nil {
+			continue
+		}
+		_ = c.SetDeadline(time.Now().Add(3 * time.Second))
+		b, _ := io.ReadAll(io.LimitReader(c, 256))
+		c.Close()
+		if string(b) == "yaasb-mark-"+args[0] {
+			out = append(out, a)
+		}
+	}
+	emit(out)
 }
