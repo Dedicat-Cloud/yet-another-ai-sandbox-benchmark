@@ -169,6 +169,29 @@ describe('survival check', () => {
   });
 });
 
+describe('cleanup and isolation', () => {
+  const iso = cfg([{ suite: 'isolation', cases: [caseOf({ id: 'i' })] }]);
+
+  // The simulator has no isolation, so the suite must see everything until the delete, and nothing after it.
+  it.runIf(process.platform === 'linux')('sees a neighbor that is not isolated, and a clean delete', async () => {
+    const b = bench();
+    await b.run(iso);
+    const r = records(b.dir)[0];
+    expect(r?.status).toBe('failed');
+    expect(r?.verification).toEqual({
+      files_private: false, processes_private: false, network_private: false, delisted: true,
+      files_cleared: true, processes_cleared: true, ports_closed: true, outbound_open: null,
+    });
+    expect(r?.metrics['sandboxes']).toBe(3);
+  }, 60_000);
+
+  it.runIf(process.platform === 'linux')('catches a delete that did nothing', async () => {
+    const b = bench({ faults: { destroyLies: 2 } });
+    await b.run(iso);
+    expect(records(b.dir)[0]?.verification).toMatchObject({ delisted: false, files_cleared: false, processes_cleared: false, ports_closed: false });
+  }, 90_000);
+});
+
 describe('statuses', () => {
   it('records a missing feature as unsupported, with no sandbox and no cost', async () => {
     const b = bench({ capabilities: { pause: 'no' } });

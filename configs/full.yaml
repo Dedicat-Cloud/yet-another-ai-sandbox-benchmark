@@ -18,6 +18,9 @@ suites:
       - { id: light_1h, batches: 5, options: { pause_s: 3600, mem_mb: 64 } }
       - { id: heavy_1h, batches: 5, options: { pause_s: 3600, mem_mb: 2048 } }
       - { id: light_24h, batches: 2, options: { pause_s: 86400, mem_mb: 64 } }
+  - suite: isolation
+    cases:
+      - { id: neighbor, batches: 10 }
   - suite: agent_task
     cases:
       - { id: node, batches: 30, options: { trace: node-rate-limiter, think: false } }

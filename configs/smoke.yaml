@@ -9,6 +9,9 @@ suites:
   - suite: pause_resume
     cases:
       - { id: pause_10s, options: { pause_s: 10, mem_mb: 64 } }
+  - suite: isolation
+    cases:
+      - { id: neighbor }
   - suite: agent_task
     cases:
       - { id: node, options: { trace: node-rate-limiter, think: false } }

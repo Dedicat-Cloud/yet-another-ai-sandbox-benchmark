@@ -10,6 +10,9 @@ suites:
   - suite: pause_resume
     cases:
       - { id: light_30s, batches: 5, options: { pause_s: 30, mem_mb: 64 } }
+  - suite: isolation
+    cases:
+      - { id: neighbor, batches: 3 }
   - suite: agent_task
     cases:
       - { id: node, batches: 10, options: { trace: node-rate-limiter, think: false } }

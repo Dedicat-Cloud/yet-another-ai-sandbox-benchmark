@@ -238,7 +238,7 @@ export function toMarkdown(r: Report): string {
   for (const c of r.cases) L.push(`| ${c.provider} | ${c.suite} | ${c.case} | ${STATUSES.map((s) => c.counts[s]).join(' | ')} | ${c.voided} |`);
   L.push('');
 
-  const main: Record<string, string[]> = { startup: ['first_output_ms', 'create_ms', 'warm_exec_ms'], pause_resume: ['pause_ms', 'resume_first_output_ms', 'memory_read_after_ms', 'pg_first_query_ms'], agent_task: ['work_ms', 'setup_ms', 'transport_overhead_ms'], yabs: ['yabs_ms'] };
+  const main: Record<string, string[]> = { startup: ['first_output_ms', 'create_ms', 'warm_exec_ms'], pause_resume: ['pause_ms', 'resume_first_output_ms', 'memory_read_after_ms', 'pg_first_query_ms'], isolation: ['delisted_ms'], agent_task: ['work_ms', 'setup_ms', 'transport_overhead_ms'], yabs: ['yabs_ms'] };
   L.push('## Timings of successful attempts', '', 'p99 is blank below 500 samples. Intervals resample whole batches.', '', '| Provider | Suite | Case | Timing | n | p50 | p50 95% interval | p95 | p99 | min | max |', '|---|---|---|---|---:|---:|---|---:|---:|---:|---:|');
   for (const c of r.cases) {
     for (const t of main[c.suite] ?? []) {
@@ -260,6 +260,14 @@ export function toMarkdown(r: Report): string {
     const props = ['files_intact', 'same_process', 'memory_intact', 'counter_increasing', 'server_answers', 'outbound_network', 'pg_connection_kept'];
     L.push('## What survived a pause', '', 'Passed over checked. A restarted process fails the memory check even if its files survived.', '', `| Provider | Case | ${props.join(' | ')} |`, `|---|---|${props.map(() => '---|').join('')}`);
     for (const c of pr) L.push(`| ${c.provider} | ${c.case} | ${props.map((p) => (c.checks[p] ? `${c.checks[p].passed}/${c.checks[p].checked}` : 'not checked')).join(' | ')} |`);
+    L.push('');
+  }
+
+  const iso = r.cases.filter((c) => c.suite === 'isolation');
+  if (iso.length) {
+    const props = ['files_private', 'processes_private', 'network_private', 'delisted', 'files_cleared', 'processes_cleared', 'ports_closed', 'outbound_open'];
+    L.push('## Cleanup and isolation', '', 'Yes over checked. The first three look from a second sandbox of the same account, the rest after the delete, from a new one. `network_private` and `outbound_open` describe the default and are not scored. This is not a security audit.', '', `| Provider | Case | ${props.join(' | ')} |`, `|---|---|${props.map(() => '---|').join('')}`);
+    for (const c of iso) L.push(`| ${c.provider} | ${c.case} | ${props.map((p) => (c.checks[p] ? `${c.checks[p].passed}/${c.checks[p].checked}` : 'not checked')).join(' | ')} |`);
     L.push('');
   }
 
