@@ -14,6 +14,10 @@ Updated 2026-12-27.
 - Bare-metal cost comparison, density steps and report.
 - Commands: providers, doctor, conform, plan, run, resume, reap, report, explain, compare.
 
+## Built, never run
+
+- Suite: isolation (cleanup, neighbor visibility, default outbound access), and its tests
+
 ## UNVERIFIED: written from docs and SDK source, never run live
 
 E2B, Daytona, Boat, Modal, Vercel, Cloudflare, InstaBox, Superserve, Freestyle, Isorun.
@@ -27,7 +31,7 @@ The adapters type-check against each vendor's own SDK, except Cloudflare, which 
 ## Not built
 
 - Adapters for the ten Priority 2 providers, and the `reference` control over SSH
-- Suites: snapshot and fork, CPU and memory, disk, network, agent tasks 3 to 5, reliability soak, capabilities
+- Suites: snapshot and fork, CPU and memory, disk, network (including outbound rules), agent tasks 3 to 5, reliability soak, capabilities
 - Startup from a custom image; every start uses the stock image
 - Pinned Ubuntu image by digest across providers
 - Separate live-registry pass and Docker variant of the agent tasks
